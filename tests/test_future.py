@@ -57,3 +57,15 @@ def test_results_sorted_by_current_suitability():
         return np.full((1, 7), 0.9)
     out = future.compare(31.0, -17.0, models, sampler=sampler)
     assert [o.now for o in out] == sorted([o.now for o in out], reverse=True)
+
+
+def test_verdict_declining_when_it_falls_below_suitable_even_by_a_small_drop():
+    assert verdict(0.55, 0.42).verdict == "declining"
+
+
+def test_verdict_emerging_when_it_rises_above_suitable_even_by_a_small_rise():
+    assert verdict(0.45, 0.58).verdict == "emerging"
+
+
+def test_safe_requires_both_periods_suitable():
+    assert verdict(0.6, 0.55).verdict == "safe"

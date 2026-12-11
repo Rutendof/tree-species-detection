@@ -1,20 +1,10 @@
-import { useCallback, useState } from "react";
-import { getOutlook } from "./api.js";
 import Identify from "./Identify.jsx";
 import Map from "./Map.jsx";
 import Outlook from "./Outlook.jsx";
+import useOutlook from "./useOutlook.js";
 
 export default function App() {
-  const [outlook, setOutlook] = useState({ data: null, error: null, loading: false, at: null });
-
-  const onPick = useCallback(async (lon, lat) => {
-    setOutlook({ data: null, error: null, loading: true, at: [lon, lat] });
-    try {
-      setOutlook({ data: await getOutlook(lon.toFixed(4), lat.toFixed(4)), error: null, loading: false, at: [lon, lat] });
-    } catch (error) {
-      setOutlook({ data: null, error, loading: false, at: [lon, lat] });
-    }
-  }, []);
+  const { state: outlook, pick: onPick } = useOutlook();
 
   return (
     <div className="app">

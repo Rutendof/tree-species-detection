@@ -29,11 +29,12 @@ class SpeciesOutlook:
 
 
 def _verdict(now: float, later: float) -> Verdict:
-    if now >= SUITABLE and now - later >= CHANGE:
+    """'safe' means suitable in both periods; crossing the suitability line counts as a change."""
+    if now >= SUITABLE and (later < SUITABLE or now - later >= CHANGE):
         return "declining"
-    if later >= SUITABLE and later - now >= CHANGE:
+    if later >= SUITABLE and (now < SUITABLE or later - now >= CHANGE):
         return "emerging"
-    if now >= SUITABLE or later >= SUITABLE:
+    if now >= SUITABLE and later >= SUITABLE:
         return "safe"
     return "unsuitable"
 
