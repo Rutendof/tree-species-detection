@@ -45,10 +45,18 @@ def test_split_has_no_cell_overlap():
     assert not (cells[0] & cells[1] or cells[0] & cells[2] or cells[1] & cells[2])
 
 
-def test_split_keeps_every_row_and_all_three_parts_nonempty():
+def test_split_keeps_most_rows_and_all_three_parts_nonempty():
     df = _frame()
     tr, va, te = photos.split(df)
-    assert len(tr) + len(va) + len(te) == len(df) and min(len(tr), len(va), len(te)) > 0
+    assert len(tr) + len(va) + len(te) >= 0.5 * len(df) and min(len(tr), len(va), len(te)) > 0
+
+
+def test_split_gives_reasonable_proportions_when_observers_share_cells():
+    rows = [{"photo_id": i, "species": "S", "url": "u", "license": CC, "creator": "c",
+             "observer": f"obs{i % 60}", "lon": 20 + (i * 7 % 300) * 0.1, "lat": -20 + (i * 3 % 100) * 0.1}
+            for i in range(1500)]
+    tr, va, te = photos.split(pd.DataFrame(rows))
+    assert len(va) > 100 and len(te) > 100
 
 
 def test_split_is_deterministic():

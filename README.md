@@ -1,0 +1,43 @@
+# Miti
+
+*Which tree is it, and which trees will still thrive here in 2050?*
+
+Miti does two things for Southern African trees:
+
+1. **Plant for 2050.** Click a spot on the map and it ranks 20 species by how well the climate suits
+   them, today and under projected 2050 climate. Each species gets a verdict: a safe bet,
+   declining, emerging, or a poor fit. Species whose maps are weaker are labelled low confidence.
+2. **Identify a tree.** Upload a leaf or bark photo. It returns the most likely species with a
+   calibrated confidence, and says "not sure" instead of guessing when it is not confident.
+
+> Guidance only, not expert advice. Never decide whether a plant is safe to eat or use from this app.
+
+## How it works
+- **Data (all free, openly licensed):** GBIF tree sightings, iNaturalist photos (Creative Commons,
+  attributed), WorldClim 2.1 bioclimatic layers, current and CMIP6 2041-2060 (ACCESS-CM2, SSP2-4.5).
+- **Suitability:** one gradient-boosted model per species, presence vs target-group background on
+  7 climate variables, one record per ~9 km cell, evaluated with spatial-block cross-validation.
+- **Identification:** frozen DINOv2 features and a linear head, temperature-scaled, with an abstain
+  threshold chosen on validation data to hit 90% precision when it does answer. Photos are split so
+  no observer and no location appears in both training and test.
+- **API:** FastAPI (`/identify`, `/outlook`, `/suitability`, `/species`, `/health`) with upload
+  validation: 10 MB limit, JPEG/PNG/WebP only, decompression-bomb guard, nothing written to disk.
+- **App:** React + MapLibre.
+
+Measured results and limitations: [docs/EVALUATION.md](docs/EVALUATION.md).
+
+## Run it
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+python scripts/fetch_climate.py        # ~310 MB download, writes ~3 MB of clipped rasters
+uvicorn miti.api:app --port 8000       # trained models are included in models/
+cd web && npm install && npm run dev   # http://localhost:5173
+```
+Retrain from scratch: `fetch_occurrences.py`, `train_suitability.py`, `fetch_photos.py`,
+then `notebooks/train_identify.py` (needs `pip install torch timm`). Tests: `pytest` and `cd web && npm test`.
+
+## Limits worth knowing
+Sightings are biased towards roads and reserves; the 2050 view is one model and one scenario, a
+projection and not a forecast; and it ignores soil, fire, grazing and who planted what. Phone
+photos can score lower than iNaturalist photos.

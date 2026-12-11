@@ -53,33 +53,22 @@ def cell_ids(df: pd.DataFrame) -> np.ndarray:
 
 def split(df: pd.DataFrame, fractions=(0.7, 0.15, 0.15), seed: int = 0):
     """Train/val/test with no observer and no 0.1-degree cell shared between parts.
-    Rows linked by a shared observer or cell are kept together (connected components)."""
+    Observers are assigned whole; then train rows whose cell also appears in val or test (and val
+    rows whose cell appears in test) are dropped, so evaluation never sees a place it trained on."""
     df = df.reset_index(drop=True)
-    parent: dict = {}
-
-    def find(x):
-        parent.setdefault(x, x)
-        while parent[x] != x:
-            parent[x] = parent[parent[x]]
-            x = parent[x]
-        return x
-
     cells = cell_ids(df)
-    for i in range(len(df)):
-        a, b = find(("o", df.observer[i])), find(("c", int(cells[i])))
-        parent[a] = b
-    root_ids: dict = {}
-    comp = np.array([root_ids.setdefault(find(("o", o)), len(root_ids)) for o in df.observer])
-    uniq = np.unique(comp)
+    counts = df.observer.value_counts()
+    observers = list(counts.index)
     rng = np.random.default_rng(seed)
-    rng.shuffle(uniq)
-    sizes = {c: int((comp == c).sum()) for c in uniq}
-    targets = np.array(fractions) * len(df)
-    got = np.zeros(3)
+    rng.shuffle(observers)
+    targets, got = np.array(fractions) * len(df), np.zeros(3)
     assign = {}
-    for c in uniq:  # greedy: give each group to the part furthest below its target
+    for o in observers:  # greedy: give each observer to the part furthest below its target
         part = int(np.argmax(targets - got))
-        assign[c] = part
-        got[part] += sizes[c]
-    parts = np.array([assign[c] for c in comp])
-    return tuple(df[parts == k].reset_index(drop=True) for k in range(3))
+        assign[o] = part
+        got[part] += counts[o]
+    parts = df.observer.map(assign).to_numpy()
+    val_cells, test_cells = set(cells[parts == 1]), set(cells[parts == 2])
+    drop = ((parts == 0) & np.isin(cells, list(val_cells | test_cells))) | (
+        (parts == 1) & np.isin(cells, list(test_cells)))
+    return tuple(df[(parts == k) & ~drop].reset_index(drop=True) for k in range(3))
