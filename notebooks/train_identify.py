@@ -21,10 +21,13 @@ def load(split):
     return pd.read_parquet(DATA_DIR / f"photos_{split}.parquet")
 
 
-def features(model, paths, batch=32):
+def features(model, paths, batch=32, flip=False):
     out = []
     for i in range(0, len(paths), batch):
-        x = np.concatenate([identify.preprocess(Image.open(p)) for p in paths[i:i + batch]])
+        ims = [Image.open(p) for p in paths[i:i + batch]]
+        if flip:
+            ims = [im.transpose(Image.FLIP_LEFT_RIGHT) for im in ims]
+        x = np.concatenate([identify.preprocess(im) for im in ims])
         with torch.no_grad():
             f = model(torch.from_numpy(x))
         out.append(torch.nn.functional.normalize(f, dim=1).numpy())
@@ -54,11 +57,14 @@ def main():
     cache = DATA_DIR / "identify_features.npz"
     if cache.exists():
         z = np.load(cache)
-        Xtr, Xva, Xte = z["tr"], z["va"], z["te"]
+        Xtr, Xva, Xte, Xtr_flip = z["tr"], z["va"], z["te"], z["tr_flip"]
     else:
         Xtr, Xva, Xte = (features(backbone, d.path.tolist()) for d in (tr, va, te))
-        np.savez(cache, tr=Xtr, va=Xva, te=Xte)
-    best = max(((LogisticRegression(C=c, max_iter=2000).fit(Xtr, ytr), c) for c in (1, 5, 20)),
+        Xtr_flip = features(backbone, tr.path.tolist(), flip=True)
+        np.savez(cache, tr=Xtr, va=Xva, te=Xte, tr_flip=Xtr_flip)
+    # training on mirrored copies doubles the data; validation and test stay untouched
+    Xfit, yfit = np.vstack([Xtr, Xtr_flip]), np.r_[ytr, ytr]
+    best = max(((LogisticRegression(C=c, max_iter=3000).fit(Xfit, yfit), c) for c in (1, 5, 20, 50)),
                key=lambda mc: mc[0].score(Xva, yva))
     clf, C = best
     lva, lte = clf.decision_function(Xva), clf.decision_function(Xte)

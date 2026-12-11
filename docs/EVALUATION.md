@@ -35,31 +35,31 @@ Median AUC 0.75; range 0.62 to 0.95. Species under 0.70 are shown to users with 
 
 Backbone `vit_small_patch14_dinov2.lvd142m` (frozen features + linear head). Train 2422, validation 724, test 786 photos.
 
-- Top-1 accuracy: 69.0%
-- Top-3 accuracy: 86.0%
-- Calibration error: 0.101 before, 0.041 after temperature scaling (T=0.82)
-- Abstains on 51.4% of test photos; when it does answer it is right 91.6% of the time (target 90%)
+- Top-1 accuracy: 70.0%
+- Top-3 accuracy: 86.9%
+- Calibration error: 0.050 before, 0.033 after temperature scaling (T=0.94)
+- Abstains on 48.7% of test photos; when it does answer it is right 91.1% of the time (target 90%)
 
 | Species | Top-1 |
 |---|---:|
-| Faidherbia albida | 38% |
 | Combretum erythrophyllum | 38% |
 | Julbernardia globiflora | 38% |
+| Faidherbia albida | 43% |
 | Vachellia gerrardii | 43% |
-| Burkea africana | 47% |
-| Brachystegia spiciformis | 50% |
+| Brachystegia spiciformis | 54% |
 | Vachellia karroo | 58% |
+| Senegalia nigrescens | 59% |
+| Burkea africana | 60% |
 | Sclerocarya birrea | 61% |
-| Senegalia nigrescens | 62% |
-| Combretum imberbe | 65% |
-| Diospyros mespiliformis | 74% |
-| Vachellia tortilis | 76% |
-| Ficus sycomorus | 81% |
-| Terminalia sericea | 81% |
-| Adansonia digitata | 83% |
-| Pterocarpus angolensis | 84% |
-| Combretum apiculatum | 84% |
+| Combretum imberbe | 68% |
+| Diospyros mespiliformis | 72% |
+| Vachellia tortilis | 73% |
+| Ficus sycomorus | 77% |
+| Adansonia digitata | 81% |
+| Terminalia sericea | 83% |
+| Combretum apiculatum | 83% |
 | Colophospermum mopane | 85% |
+| Pterocarpus angolensis | 86% |
 | Kigelia africana | 87% |
 | Jacaranda mimosifolia | 88% |
 
