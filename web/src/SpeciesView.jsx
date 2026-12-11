@@ -6,14 +6,22 @@ const LABEL = { safe: "Safe bet", declining: "Declining by 2050", emerging: "Eme
 
 /** One tree, field-guide style: photos with credit, what to look for, and (when a map point
  *  has been picked) how it fares there now and in 2050. */
-export default function SpeciesView({ name, outlook, period, onPeriod, onBack, rangeState }) {
+export default function SpeciesView({ name, outlook, period, onPeriod, onBack, rangeState, saved = false, onToggleSave = () => {}, onShare = () => {} }) {
   const info = treeInfo(name);
   const [i, setI] = useState(0);
   const photo = info.photos[i];
   const here = outlook?.species.find((s) => s.name === name);
   return (
     <div className="species">
-      <button type="button" className="link" onClick={onBack}>← Back</button>
+      <div className="species__bar">
+        <button type="button" className="link" onClick={onBack}>← Back</button>
+        <span>
+          <button type="button" className={`pill${saved ? " is-on" : ""}`} aria-pressed={saved} onClick={() => onToggleSave(name)}>
+            {saved ? "★ Saved" : "☆ Save"}
+          </button>
+          <button type="button" className="pill" onClick={onShare}>Share link</button>
+        </span>
+      </div>
       <div className="species__hero">
         <TreePhoto name={name} photo={photo} className="species__img" />
         {photo && (

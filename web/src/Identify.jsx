@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { identifyPhoto } from "./api.js";
 import TreePhoto from "./TreePhoto.jsx";
+import { makeThumb } from "./thumb.js";
 import { treeInfo } from "./trees.js";
 
-export default function Identify({ onOpen = () => {} }) {
+export default function Identify({ onOpen = () => {}, onSave = null }) {
   const [state, setState] = useState({ status: "idle" });
   const [preview, setPreview] = useState(null);
   const [refIdx, setRefIdx] = useState(0);
   const [drag, setDrag] = useState(false);
   const latest = useRef(0);
+  const [thumb, setThumb] = useState(null);
+  const [savedId, setSavedId] = useState(false);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL?.(preview); }, [preview]);
 
@@ -17,6 +20,8 @@ export default function Identify({ onOpen = () => {} }) {
     const id = ++latest.current;
     setPreview(URL.createObjectURL?.(file) ?? null);
     setRefIdx(0);
+    setSavedId(false);
+    makeThumb(file).then((t) => id === latest.current && setThumb(t));
     setState({ status: "loading" });
     try {
       const result = await identifyPhoto(file);
@@ -82,6 +87,12 @@ export default function Identify({ onOpen = () => {} }) {
           <button type="button" className="cta" onClick={() => onOpen(best.name)}>
             {result.abstain ? "See the closest match" : `See where ${info.common} grows`}
           </button>
+          {onSave && !result.abstain && (
+            <button type="button" className="pill pill--wide" disabled={savedId}
+                    onClick={() => { onSave({ name: best.name, confidence: best.confidence, thumb }); setSavedId(true); }}>
+              {savedId ? "✓ Saved to journal" : "＋ Save to my journal"}
+            </button>
+          )}
           <ul className="rows rows--photo">
             {result.top.map((t) => (
               <li key={t.name}>

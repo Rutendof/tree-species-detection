@@ -30,7 +30,7 @@ export function rangeToGeoJSON(range) {
 
 const colour = (key) => ["interpolate", ["linear"], ["get", key], 0.3, "rgba(47,107,58,0)", 0.5, "rgba(120,190,110,0.45)", 0.8, "rgba(30,110,50,0.75)", 1, "rgba(10,80,35,0.9)"];
 
-export default function Map({ onPick, range = null, period = "now" }) {
+export default function Map({ onPick, at = null, flyKey = 0, dark = false, range = null, period = "now" }) {
   const el = useRef(null);
   const marker = useRef(null);
   const map = useRef(null);
@@ -46,13 +46,28 @@ export default function Map({ onPick, range = null, period = "now" }) {
       setReady(true);
     });
     m.on("click", (e) => {
-      marker.current?.remove();
-      const at = e.lngLat.wrap(); // panning across the date line must not give longitudes beyond 180
-      marker.current = new maplibregl.Marker({ color: "#2f6b3a" }).setLngLat(at).addTo(m);
-      onPick(at.lng, at.lat);
+      const p = e.lngLat.wrap(); // panning across the date line must not give longitudes beyond 180
+      onPick(p.lng, p.lat);
     });
     return () => { setReady(false); m.remove(); };
   }, [onPick]);
+
+  useEffect(() => { // the pin follows the app's pinned point, wherever it was set (click, GPS, link)
+    marker.current?.remove();
+    marker.current = null;
+    if (at && map.current) marker.current = new maplibregl.Marker({ color: "#2f6b3a" }).setLngLat(at).addTo(map.current);
+  }, [at, ready]);
+
+  useEffect(() => {
+    if (flyKey && at && map.current) map.current.easeTo({ center: at, zoom: Math.max(map.current.getZoom(), 6), duration: 900 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flyKey]);
+
+  useEffect(() => {
+    if (!ready) return;
+    map.current.setPaintProperty("osm", "raster-brightness-max", dark ? 0.55 : 1);
+    map.current.setPaintProperty("osm", "raster-saturation", dark ? -0.4 : 0);
+  }, [ready, dark]);
 
   useEffect(() => {
     if (ready) map.current.getSource("range").setData(rangeToGeoJSON(range));
