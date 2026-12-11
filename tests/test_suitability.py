@@ -1,3 +1,4 @@
+import pytest
 import numpy as np
 
 from miti import suitability
@@ -51,3 +52,10 @@ def test_spatial_cv_reports_auc_and_tss():
 def test_species_with_few_records_is_skipped():
     assert suitability.enough_records(np.arange(10)) is False
     assert suitability.enough_records(np.arange(60)) is True
+
+
+def test_spatial_cv_with_no_usable_fold_raises_clear_error():
+    xy = np.c_[np.linspace(15, 35, 40), np.full(40, -20.0)]
+    env = np.zeros((40, 7))
+    with pytest.raises(ValueError, match="fold"):
+        suitability.spatial_block_cv(xy, env, xy[:0], env[:0], blocks=5)  # no background at all

@@ -27,6 +27,10 @@ def main():
         p_env, b_env = climate.sample(p_xy), climate.sample(b_xy)
         ok_p, ok_b = ~np.isnan(p_env).any(1), ~np.isnan(b_env).any(1)
         p_xy, p_env, b_xy, b_env = p_xy[ok_p], p_env[ok_p], b_xy[ok_b], b_env[ok_b]
+        # count only cells that actually have climate data (coastal points can fall in the sea)
+        if not suitability.enough_records(climate.grid_cells(p_xy)):
+            skipped[sp] = int(len(np.unique(climate.grid_cells(p_xy))))
+            continue
         cv = suitability.spatial_block_cv(p_xy, p_env, b_xy, b_env)
         cv.update(presences=len(p_xy), background=len(b_xy))
         metrics[sp] = cv

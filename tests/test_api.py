@@ -102,3 +102,10 @@ def test_outlook_includes_reliability_from_cv_auc():
 def test_reliability_unknown_without_metrics(client):
     row = client.get("/outlook", params={"lon": 31.0, "lat": -17.8}).json()["species"][0]
     assert row["reliability"] == "unknown"
+
+
+def test_identify_rejects_huge_dimensions_even_when_small_on_disk(client):
+    big = png(size=8000, noise=False)  # 64 megapixels of flat grey compresses to a tiny file
+    assert len(big) < 10 * 1024 * 1024
+    r = client.post("/identify", files={"image": ("big.png", big, "image/png")})
+    assert r.status_code == 413

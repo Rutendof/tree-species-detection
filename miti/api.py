@@ -10,6 +10,7 @@ import numpy as np
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 from PIL import Image, UnidentifiedImageError
 
 from . import climate, future, suitability
@@ -18,7 +19,8 @@ from .identify import Identifier
 
 MAX_UPLOAD = 10 * 1024 * 1024
 ALLOWED = {"JPEG", "PNG", "WEBP"}
-Image.MAX_IMAGE_PIXELS = 50_000_000  # decompression-bomb guard (Pillow raises above 2x this)
+MAX_PIXELS = 40_000_000  # reject before decoding: a small file can expand to gigabytes
+Image.MAX_IMAGE_PIXELS = MAX_PIXELS
 NOTE = ("Guidance only, not expert advice. The 2050 view is a model projection under one "
         "climate scenario (SSP2-4.5, ACCESS-CM2), not a forecast.")
 
@@ -78,12 +80,14 @@ def create_app(identifier: Identifier | None = None, models: dict | None = None,
             img = Image.open(io.BytesIO(data))
             if img.format not in ALLOWED:
                 raise HTTPException(415, "only JPEG, PNG or WebP images are accepted")
+            if img.width * img.height > MAX_PIXELS:
+                raise HTTPException(413, "image dimensions are too large")
             img.load()
         except Image.DecompressionBombError:
             raise HTTPException(413, "image dimensions are too large") from None
         except (UnidentifiedImageError, OSError):
             raise HTTPException(415, "the file is not a valid image") from None
-        pred = get_identifier().predict(img)
+        pred = await run_in_threadpool(get_identifier().predict, img)  # keep the event loop free
         return {"abstain": pred.abstain, "reason": pred.reason,
                 "top": [{"name": n, "confidence": round(c, 4)} for n, c in pred.top], "note": NOTE}
 

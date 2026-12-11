@@ -23,8 +23,9 @@ export default function Map({ onPick }) {
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
     map.on("click", (e) => {
       marker.current?.remove();
-      marker.current = new maplibregl.Marker({ color: "#2f6b3a" }).setLngLat(e.lngLat).addTo(map);
-      onPick(e.lngLat.lng, e.lngLat.lat);
+      const at = e.lngLat.wrap(); // panning across the date line must not give longitudes beyond 180
+      marker.current = new maplibregl.Marker({ color: "#2f6b3a" }).setLngLat(at).addTo(map);
+      onPick(at.lng, at.lat);
     });
     return () => map.remove();
   }, [onPick]);

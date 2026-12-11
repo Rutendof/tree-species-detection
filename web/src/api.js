@@ -4,7 +4,10 @@ async function parse(res) {
   let body = {};
   try { body = await res.json(); } catch { /* non-JSON error body */ }
   if (!res.ok) {
-    const err = new Error(body.error || body.detail || `Request failed (${res.status})`);
+    const detail = Array.isArray(body.detail)
+      ? body.detail.map((d) => d.msg).join("; ")
+      : body.detail;
+    const err = new Error(body.error || detail || `Request failed (${res.status})`);
     err.code = body.error || null;
     throw err;
   }

@@ -55,6 +55,8 @@ def spatial_block_cv(pres_xy, pres_env, bg_xy, bg_env, blocks: int = 5) -> dict:
         model = train_species(env[tr & (y == 1)], env[tr & (y == 0)])
         preds.append(predict(model, env[te]))
         truth.append(y[te])
+    if not preds:
+        raise ValueError("no usable fold: every held-out block contained a single class")
     p, t = np.concatenate(preds), np.concatenate(truth)
     return {"auc": float(roc_auc_score(t, p)), "tss": _tss(t, p)}
 
