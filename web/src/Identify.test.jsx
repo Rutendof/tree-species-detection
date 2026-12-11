@@ -1,0 +1,40 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import Identify from "./Identify.jsx";
+
+afterEach(() => vi.restoreAllMocks());
+
+function upload() {
+  const input = document.querySelector("input[type=file]");
+  fireEvent.change(input, { target: { files: [new File(["x"], "a.png", { type: "image/png" })] } });
+}
+
+describe("Identify", () => {
+  it("shows_not_sure_state_when_abstain", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ abstain: true, reason: "not sure: unclear.", top: [{ name: "Adansonia digitata", confidence: 0.4 }] }),
+    }));
+    render(<Identify />);
+    upload();
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/Not sure/));
+    expect(screen.queryByText(/Most likely/)).toBeNull();
+  });
+
+  it("shows_the_species_when_confident", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ abstain: false, reason: null, top: [{ name: "Kigelia africana", confidence: 0.93 }] }),
+    }));
+    render(<Identify />);
+    upload();
+    await waitFor(() => expect(screen.getByText(/Most likely/)).toBeInTheDocument());
+  });
+
+  it("shows_server_error_message", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 415, json: async () => ({ detail: "the file is not a valid image" }) }));
+    render(<Identify />);
+    upload();
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/not a valid image/));
+  });
+});

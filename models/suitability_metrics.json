@@ -1,0 +1,122 @@
+{
+  "Adansonia digitata": {
+    "auc": 0.747651856992777,
+    "tss": 0.33203314762516767,
+    "presences": 789,
+    "background": 4991
+  },
+  "Brachystegia spiciformis": {
+    "auc": 0.8322491525755824,
+    "tss": 0.5250175868613978,
+    "presences": 317,
+    "background": 4991
+  },
+  "Burkea africana": {
+    "auc": 0.7471216329367139,
+    "tss": 0.305868698105058,
+    "presences": 415,
+    "background": 4993
+  },
+  "Colophospermum mopane": {
+    "auc": 0.7837094446716728,
+    "tss": 0.3617906090966754,
+    "presences": 863,
+    "background": 4989
+  },
+  "Combretum apiculatum": {
+    "auc": 0.6586628555123492,
+    "tss": 0.1916349254800993,
+    "presences": 604,
+    "background": 4990
+  },
+  "Combretum erythrophyllum": {
+    "auc": 0.8642957323181728,
+    "tss": 0.5432578641554797,
+    "presences": 310,
+    "background": 4991
+  },
+  "Combretum imberbe": {
+    "auc": 0.738739217565566,
+    "tss": 0.26494205802910176,
+    "presences": 575,
+    "background": 4990
+  },
+  "Diospyros mespiliformis": {
+    "auc": 0.7688668332279871,
+    "tss": 0.2059425197399518,
+    "presences": 362,
+    "background": 4991
+  },
+  "Faidherbia albida": {
+    "auc": 0.6179723678286596,
+    "tss": 0.011836329431438086,
+    "presences": 299,
+    "background": 4992
+  },
+  "Ficus sycomorus": {
+    "auc": 0.6916362583964267,
+    "tss": 0.2476712628185278,
+    "presences": 495,
+    "background": 4991
+  },
+  "Jacaranda mimosifolia": {
+    "auc": 0.8032022681503651,
+    "tss": 0.42878893275701113,
+    "presences": 829,
+    "background": 4989
+  },
+  "Julbernardia globiflora": {
+    "auc": 0.8144447255249178,
+    "tss": 0.2543693274018497,
+    "presences": 205,
+    "background": 4993
+  },
+  "Kigelia africana": {
+    "auc": 0.7047518625483105,
+    "tss": 0.30430985727285487,
+    "presences": 639,
+    "background": 4989
+  },
+  "Pterocarpus angolensis": {
+    "auc": 0.798099511911665,
+    "tss": 0.4082329863815968,
+    "presences": 491,
+    "background": 4991
+  },
+  "Sclerocarya birrea": {
+    "auc": 0.7784142352460843,
+    "tss": 0.4151935748498241,
+    "presences": 848,
+    "background": 4991
+  },
+  "Senegalia nigrescens": {
+    "auc": 0.7220598992662131,
+    "tss": 0.3337450566532305,
+    "presences": 526,
+    "background": 4990
+  },
+  "Terminalia sericea": {
+    "auc": 0.7452241796892409,
+    "tss": 0.31625007444194186,
+    "presences": 1043,
+    "background": 4862
+  },
+  "Vachellia gerrardii": {
+    "auc": 0.6962848394486242,
+    "tss": 0.22391789915054305,
+    "presences": 177,
+    "background": 4989
+  },
+  "Vachellia karroo": {
+    "auc": 0.9508246409578276,
+    "tss": 0.7417607490278004,
+    "presences": 658,
+    "background": 4989
+  },
+  "Vachellia tortilis": {
+    "auc": 0.7270032434527316,
+    "tss": 0.34365963175251535,
+    "presences": 782,
+    "background": 4989
+  }
+}

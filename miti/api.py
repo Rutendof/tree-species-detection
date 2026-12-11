@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+import json
 import os
 from collections.abc import Callable
 
@@ -22,12 +23,26 @@ NOTE = ("Guidance only, not expert advice. The 2050 view is a model projection u
         "climate scenario (SSP2-4.5, ACCESS-CM2), not a forecast.")
 
 
+def reliability_label(auc: float | None) -> str:
+    """How far to trust a species' map, from its spatial-block cross-validated AUC."""
+    if auc is None:
+        return "unknown"
+    return "good" if auc >= 0.8 else "moderate" if auc >= 0.7 else "low"
+
+
 def create_app(identifier: Identifier | None = None, models: dict | None = None,
-               sampler: Callable = climate.sample) -> FastAPI:
+               sampler: Callable = climate.sample, reliability: dict | None = None) -> FastAPI:
     app = FastAPI(title="Miti", version="0.1.0")
     app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("MITI_CORS", "*").split(","),
                        allow_methods=["GET", "POST"], allow_headers=["*"])
-    state = {"identifier": identifier, "models": models}
+    state = {"identifier": identifier, "models": models, "auc": reliability}
+
+    def get_auc() -> dict:
+        if state["auc"] is None:
+            f = MODELS_DIR / "suitability_metrics.json"
+            m = json.loads(f.read_text()) if f.exists() else {}
+            state["auc"] = {k: v["auc"] for k, v in m.items()}
+        return state["auc"]
 
     def get_models() -> dict:
         if state["models"] is None:
@@ -88,7 +103,8 @@ def create_app(identifier: Identifier | None = None, models: dict | None = None,
             rows = future.compare(lon, lat, get_models(), sampler=sampler)
         except future.OutsideCoverage:
             return JSONResponse({"error": "outside_coverage"}, status_code=400)
-        return {"species": [{"name": r.name, "now": r.now, "in_2050": r.in_2050, "verdict": r.verdict}
+        return {"species": [{"name": r.name, "now": r.now, "in_2050": r.in_2050, "verdict": r.verdict,
+                             "reliability": reliability_label(get_auc().get(r.name))}
                             for r in rows], "note": NOTE}
 
     return app

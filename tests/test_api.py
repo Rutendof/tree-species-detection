@@ -31,7 +31,7 @@ def png(size=64, noise=True, fmt="PNG"):
 def client():
     labels = ["Adansonia digitata", "Colophospermum mopane"]
     ident = identify.Identifier(lambda im: np.array([0.2, 0.1]), labels, 1.0, 0.6)
-    return TestClient(api.create_app(identifier=ident, models={"Adansonia digitata": Fake()}, sampler=sampler))
+    return TestClient(api.create_app(identifier=ident, models={"Adansonia digitata": Fake()}, sampler=sampler, reliability={}))
 
 
 def test_health_ok(client):
@@ -88,3 +88,17 @@ def test_no_uploaded_file_written_to_disk(client, tmp_path):
         assert list(tmp_path.iterdir()) == []
     finally:
         os.chdir(cwd)
+
+
+def test_outlook_includes_reliability_from_cv_auc():
+    app = api.create_app(models={"Adansonia digitata": Fake(), "Vachellia karroo": Fake(), "Faidherbia albida": Fake()},
+                         sampler=sampler, reliability={"Adansonia digitata": 0.75, "Vachellia karroo": 0.95,
+                                                       "Faidherbia albida": 0.62})
+    rows = {r["name"]: r["reliability"] for r in TestClient(app).get(
+        "/outlook", params={"lon": 31.0, "lat": -17.8}).json()["species"]}
+    assert rows == {"Adansonia digitata": "moderate", "Vachellia karroo": "good", "Faidherbia albida": "low"}
+
+
+def test_reliability_unknown_without_metrics(client):
+    row = client.get("/outlook", params={"lon": 31.0, "lat": -17.8}).json()["species"][0]
+    assert row["reliability"] == "unknown"
