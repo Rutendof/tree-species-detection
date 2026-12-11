@@ -3,4 +3,11 @@ services:
     build: .
     ports: ["8000:8000"]
     environment:
-      MITI_CORS: "http://localhost:5173"
+      MITI_CORS: "http://localhost:5173"   # list the exact web origins; never "*"
+      # MITI_TRUST_PROXY: "1"              # only when behind a proxy you control that sets X-Forwarded-For
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    pids_limit: 128
+    tmpfs: ["/tmp"]

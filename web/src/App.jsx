@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Guide from "./Guide.jsx";
+import { Mark, Moon, Pin, Sun } from "./Icons.jsx";
 import { buildHash, parseHash } from "./hashState.js";
 import Identify from "./Identify.jsx";
 import Map from "./Map.jsx";
@@ -8,12 +9,13 @@ import Saved from "./Saved.jsx";
 import SpeciesView from "./SpeciesView.jsx";
 import useOutlook from "./useOutlook.js";
 import useRange from "./useRange.js";
+import { cleanFavourites, cleanJournal } from "./sanitize.js";
 import useStored from "./useStored.js";
 
 const TABS = [["identify", "Identify"], ["plant", "Plant here"], ["guide", "Guide"], ["saved", "Saved"]];
 
 function useTheme() {
-  const [theme, setTheme] = useStored("tsd-theme", null);
+  const [theme, setTheme] = useStored("tsd-theme", null, (v) => (v === "dark" || v === "light" ? v : null));
   const dark = theme ? theme === "dark" : window.matchMedia?.("(prefers-color-scheme: dark)").matches;
   useEffect(() => { document.documentElement.dataset.theme = dark ? "dark" : "light"; }, [dark]);
   return [dark, () => setTheme(dark ? "light" : "dark")];
@@ -28,8 +30,8 @@ export default function App() {
   const [flyKey, setFlyKey] = useState(0);
   const [toast, setToast] = useState("");
   const [dark, toggleTheme] = useTheme();
-  const [favourites, setFavourites] = useStored("tsd-favourites", []);
-  const [journal, setJournal] = useStored("tsd-journal", []);
+  const [favourites, setFavourites] = useStored("tsd-favourites", [], cleanFavourites);
+  const [journal, setJournal] = useStored("tsd-journal", [], cleanJournal);
   const { range, status } = useRange(focus);
 
   const focusRef = useRef(focus);
@@ -70,21 +72,21 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="header glass-bar">
-        <span className="logo" aria-hidden="true">🌳</span>
+      <header className="header">
+        <Mark />
         <div className="header__text">
           <h1>Tree Species Detection</h1>
-          <p>Which tree is it, and where will it thrive in 2050?</p>
+          <p>Southern Africa · 20 species</p>
         </div>
         <button type="button" className="icon" onClick={toggleTheme} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}>
-          {dark ? "☀" : "☾"}
+          {dark ? <Sun /> : <Moon />}
         </button>
       </header>
       <main className="layout">
         <section className="mapwrap">
           <Map onPick={onPick} at={outlook.at} flyKey={flyKey} dark={dark} range={range} period={period} />
           <div className="mapstack">
-            <button type="button" className="locate" onClick={locate}>📍 Use my location</button>
+            <button type="button" className="locate" onClick={locate}><Pin size={16} /> Use my location</button>
             {focus && <div className="maplegend" aria-hidden="true">
               <span>Suitable climate: <strong>{period === "now" ? "today" : "2050"}</strong></span>
               <span className="maplegend__ramp" />

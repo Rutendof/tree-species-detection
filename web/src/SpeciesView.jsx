@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import Ring from "./Ring.jsx";
+import { Back, Link as LinkIcon, Star } from "./Icons.jsx";
+import Shift from "./Shift.jsx";
 import TreePhoto from "./TreePhoto.jsx";
 import { photoUrl, treeInfo } from "./trees.js";
 
@@ -22,31 +23,30 @@ export default function SpeciesView({ name, outlook, period, onPeriod, onBack, r
   const here = outlook?.species.find((s) => s.name === name);
   return (
     <div className="species">
-      <div className="hero">
-        <button type="button" className="hero__open" aria-label="View the full photo" onClick={() => setZoom(true)}>
-          <TreePhoto name={name} photo={photo} fit="contain" className="hero__img" />
-        </button>
-        <div className="hero__bar">
-          <button type="button" className="glass" onClick={onBack}>← Back</button>
-          <span>
-            <button type="button" className={`glass${saved ? " is-on" : ""}`} aria-pressed={saved} onClick={() => onToggleSave(name)}>
-              {saved ? "★ Saved" : "☆ Save"}
-            </button>
-            <button type="button" className="glass" onClick={onShare}>Share link</button>
-          </span>
-        </div>
-        {photo && <span className="hero__kind">{photo.kind === "whole" ? "Whole tree" : "Close-up"} · tap to enlarge</span>}
+      <div className="toolbar">
+        <button type="button" className="textbtn" onClick={onBack}><Back size={16} /> Back</button>
+        <span>
+          <button type="button" className={`textbtn${saved ? " is-on" : ""}`} aria-pressed={saved} onClick={() => onToggleSave(name)}>
+            <Star size={16} filled={saved} /> {saved ? "Saved" : "Save"}
+          </button>
+          <button type="button" className="textbtn" onClick={onShare}><LinkIcon size={16} /> Share link</button>
+        </span>
       </div>
+      <figure className="specimen">
+        <button type="button" className="specimen__open" aria-label="View the full photo" onClick={() => setZoom(true)}>
+          <TreePhoto name={name} photo={photo} fit="contain" className="specimen__img" />
+        </button>
+        {photo && (
+          <figcaption>
+            <span>{photo.kind === "whole" ? "Whole tree" : "Close-up"} · tap to enlarge</span>
+            <span>Photo: {photo.creator} · <a href={photo.licenseUrl} target="_blank" rel="noreferrer">{photo.license}</a> · <a href={photo.source} target="_blank" rel="noreferrer">iNaturalist</a></span>
+          </figcaption>
+        )}
+      </figure>
       <div className="species__head">
         <h2 className="species__name">{info.common}</h2>
         <p className="species__sci">{name}</p>
       </div>
-      {photo && (
-        <p className="credit">
-          Photo: {photo.creator} · <a href={photo.licenseUrl} target="_blank" rel="noreferrer">{photo.license}</a> ·{" "}
-          <a href={photo.source} target="_blank" rel="noreferrer">iNaturalist</a>
-        </p>
-      )}
       {info.photos.length > 1 && (
         <div className="thumbs" role="tablist" aria-label="Photos">
           {info.photos.map((p, k) => (
@@ -58,7 +58,7 @@ export default function SpeciesView({ name, outlook, period, onPeriod, onBack, r
           ))}
         </div>
       )}
-      {info.tip && <p className="tip"><span className="tip__tag">Field note</span><strong>Look for:</strong> {info.tip}</p>}
+      {info.tip && <div className="note-block"><h3 className="h3">Identifying features</h3><p className="tip"><strong>Look for:</strong> {info.tip}</p></div>}
 
       <h3 className="h3">Where it can grow</h3>
       <div className="seg" role="group" aria-label="Period">
@@ -73,14 +73,10 @@ export default function SpeciesView({ name, outlook, period, onPeriod, onBack, r
          "Green on the map shows suitable climate. Switch between today and 2050 to watch it shift."}
       </p>
       {here ? (
-        <div className="dials">
-          <Ring value={here.now} tone="now" label="Fit today" caption="Today" />
-          <span className="dials__arrow" aria-hidden="true">→</span>
-          <Ring value={here.in_2050} tone="future" label="Fit in 2050" caption="2050" />
-          <div className="dials__text">
-            <span className={`badge badge--${here.verdict}`}>{LABEL[here.verdict]}</span>
-            <span className="muted">At your pinned spot: {Math.round(here.now * 100)}% now → {Math.round(here.in_2050 * 100)}% in 2050</span>
-          </div>
+        <div className="here">
+          <Shift now={here.now} later={here.in_2050} label={info.common} />
+          <p className="here__line"><span className={`verdict verdict--${here.verdict}`}>{LABEL[here.verdict]}</span>
+            <span className="muted">At your pinned spot: {Math.round(here.now * 100)}% now → {Math.round(here.in_2050 * 100)}% in 2050</span></p>
         </div>
       ) : <p className="empty">Click the map to see how it fares at a specific spot.</p>}
       {zoom && photo && createPortal(

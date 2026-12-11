@@ -3,7 +3,15 @@ import { identifyPhoto } from "./api.js";
 import TreePhoto from "./TreePhoto.jsx";
 import { makeThumb } from "./thumb.js";
 import examples from "./data/examples.json";
+import { Camera } from "./Icons.jsx";
 import { allTrees, treeInfo } from "./trees.js";
+
+const MAX_BYTES = 10 * 1024 * 1024; // the API refuses anything bigger
+
+const dayTree = () => {
+  const trees = allTrees();
+  return trees[Math.floor(Date.now() / 86400000) % trees.length];
+};
 
 export default function Identify({ onOpen = () => {}, onSave = null }) {
   const [state, setState] = useState({ status: "idle" });
@@ -19,6 +27,7 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
 
   async function run(file, ex = null) {
     if (!file) return;
+    if (file.size > MAX_BYTES) { setState({ status: "error", message: "That photo is larger than 10 MB. Choose a smaller one, or take a new picture." }); return; }
     setExample(ex);
     const id = ++latest.current;
     setPreview(URL.createObjectURL?.(file) ?? null);
@@ -49,29 +58,28 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
     <div>
       {!preview && (
         <div className="welcome">
-          <div className="collage" aria-hidden="true">
-            {allTrees().filter((_, k) => [0, 1, 5, 12, 11, 15].includes(k)).map((t, k) => (
-              <TreePhoto key={t.name} name={t.name} className={`collage__img collage__img--${k}`} />
-            ))}
-          </div>
-          <h2 className="welcome__title">Know the tree.<br />Plant for 2050.</h2>
-          <p className="welcome__sub">Snap a leaf, bark or whole tree. Get the species, then see where it will still thrive as the climate shifts.</p>
+          <h2 className="welcome__title">Identify a tree from a photo</h2>
+          <p className="welcome__sub">Upload a picture of a leaf, the bark or the whole tree. The app compares it with 20 Southern African species, tells you how sure it is, and then shows where that tree can still grow in 2050.</p>
+          <button type="button" className="daytree" onClick={() => onOpen(dayTree().name)}>
+            <TreePhoto name={dayTree().name} fit="contain" className="daytree__img" />
+            <span className="daytree__cap"><span className="h3">Tree of the day</span><strong>{dayTree().common}</strong><em className="sci">{dayTree().name}</em></span>
+          </button>
         </div>
       )}
       {!preview && (
         <label className={`upload${drag ? " upload--drag" : ""}`}
                onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={onDrop}>
           <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onFile} />
-          <span className="upload__icon" aria-hidden="true">🌿</span>
-          <span className="upload__title">Upload a leaf, bark or whole-tree photo</span>
-          <span className="muted">Drop it here, or tap to choose · on a phone you can take one now</span>
+          <Camera size={26} />
+          <span className="upload__title">Choose a photo</span>
+          <span className="muted">Drop one here, or tap to choose. On a phone you can take one now.</span>
         </label>
       )}
       {!preview && (
         <div className="examples">
-          <span className="muted">No photo handy? Try an example:</span>
+          <span className="muted">No photo handy? Try one of ours:</span>
           {examples.map((ex) => (
-            <button key={ex.name} type="button" className="chip" onClick={() => tryExample(ex)}>{treeInfo(ex.name).common}</button>
+            <button key={ex.name} type="button" className="textlink" onClick={() => tryExample(ex)}>{treeInfo(ex.name).common}</button>
           ))}
         </div>
       )}
@@ -84,8 +92,8 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
       {status === "loading" && (
         <div className="scan" role="status">
           {preview && <img className="scan__img" src={preview} alt="Your photo" />}
-          <div className="scan__line" aria-hidden="true" />
-          <p className="scan__text">Looking closely...</p>
+          <div className="scan__bar" aria-hidden="true"><span /></div>
+          <p className="scan__text">Comparing with 20 species...</p>
         </div>
       )}
       {status === "error" && <p className="error" role="alert">{message}</p>}
@@ -115,22 +123,22 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
             <p className="match">Most likely: <strong>{info.common}</strong> <em className="sci">{best.name}</em>
               <span className="conf">{Math.round(best.confidence * 100)}% sure</span></p>
           )}
-          <button type="button" className="cta" onClick={() => onOpen(best.name)}>
+          <button type="button" className="btn btn--primary btn--wide" onClick={() => onOpen(best.name)}>
             {result.abstain ? "See the closest match" : `See where ${info.common} grows`}
           </button>
           {onSave && !result.abstain && (
-            <button type="button" className="pill pill--wide" disabled={savedId}
+            <button type="button" className="btn btn--wide" disabled={savedId}
                     onClick={() => { onSave({ name: best.name, confidence: best.confidence, thumb }); setSavedId(true); }}>
-              {savedId ? "✓ Saved to journal" : "＋ Save to my journal"}
+              {savedId ? "Saved to journal" : "Save to my journal"}
             </button>
           )}
-          <ul className="rows rows--photo">
+          <ul className="list">
             {result.top.map((t) => (
               <li key={t.name}>
-                <button type="button" className="row row--btn" onClick={() => onOpen(t.name)}>
-                  <TreePhoto name={t.name} className="row__thumb" />
-                  <span className="row__main">
-                    <span className="row__head">
+                <button type="button" className="entry" onClick={() => onOpen(t.name)}>
+                  <TreePhoto name={t.name} className="entry__thumb" />
+                  <span className="entry__main">
+                    <span className="entry__head">
                       <span><strong>{treeInfo(t.name).common}</strong> <em className="sci">{t.name}</em></span>
                       <span className="muted">{Math.round(t.confidence * 100)}%</span>
                     </span>

@@ -1,4 +1,4 @@
-import Ring from "./Ring.jsx";
+import Shift from "./Shift.jsx";
 import TreePhoto from "./TreePhoto.jsx";
 import { treeInfo } from "./trees.js";
 
@@ -8,14 +8,6 @@ const LABEL = {
   emerging: "Emerging by 2050",
   unsuitable: "Poor fit",
 };
-
-function Bar({ value, tone }) {
-  return (
-    <div className="bar" role="img" aria-label={`${Math.round(value * 100)} percent`}>
-      <span className={`bar__fill bar__fill--${tone}`} style={{ width: `${Math.round(value * 100)}%` }} />
-    </div>
-  );
-}
 
 export default function Outlook({ data, error, loading, onOpen = () => {} }) {
   if (loading) return <p className="muted">Reading the climate here...</p>;
@@ -38,37 +30,32 @@ export default function Outlook({ data, error, loading, onOpen = () => {} }) {
       {best.length > 0 && (
         <>
           <h3 className="h3">Best to plant here for 2050</h3>
-          <div className="cards">
-            {best.map((s) => (
-              <button key={s.name} type="button" className="card" onClick={() => onOpen(s.name)}>
-                <TreePhoto name={s.name} className="card__img" />
-                <span className="card__shade" />
-                <span className="card__ring"><Ring value={s.in_2050} size={46} tone="future" label={`${treeInfo(s.name).common} fit in 2050`} caption="" /></span>
-                <span className="card__name">{treeInfo(s.name).common}</span>
-                <span className="card__score">{Math.round(s.in_2050 * 100)}% fit in 2050</span>
+          <div className="plates">
+            {best.map((s, k) => (
+              <button key={s.name} type="button" className="plate" onClick={() => onOpen(s.name)}>
+                <TreePhoto name={s.name} className="plate__img" />
+                <span className="plate__no">{String(k + 1).padStart(2, "0")}</span>
+                <span className="plate__name">{treeInfo(s.name).common}</span>
+                <span className="plate__sci">{s.name}</span>
+                <Shift now={s.now} later={s.in_2050} label={treeInfo(s.name).common} />
               </button>
             ))}
           </div>
         </>
       )}
       <h3 className="h3">Every species here</h3>
-      <ul className="rows rows--photo">
+      <ul className="list">
         {data.species.map((s) => (
           <li key={s.name}>
-            <button type="button" className="row row--btn" onClick={() => onOpen(s.name)}>
-              <TreePhoto name={s.name} className="row__thumb" />
-              <span className="row__main">
-                <span className="row__head">
+            <button type="button" className="entry" onClick={() => onOpen(s.name)}>
+              <TreePhoto name={s.name} className="entry__thumb" />
+              <span className="entry__main">
+                <span className="entry__head">
                   <span><strong>{treeInfo(s.name).common}</strong> <em className="sci">{s.name}</em></span>
-                  <span>
-                    {s.reliability === "low" && <span className="badge badge--unsuitable" title="Weaker map for this species">Low confidence</span>}{" "}
-                    <span className={`badge badge--${s.verdict}`}>{LABEL[s.verdict]}</span>
-                  </span>
+                  <span className={`verdict verdict--${s.verdict}`}>{LABEL[s.verdict]}</span>
                 </span>
-                <span className="row__bars">
-                  <span className="muted">Now</span><Bar value={s.now} tone="now" />
-                  <span className="muted">2050</span><Bar value={s.in_2050} tone="future" />
-                </span>
+                <Shift now={s.now} later={s.in_2050} label={treeInfo(s.name).common} />
+                {s.reliability === "low" && <span className="lowconf" title="Weaker map for this species">Low confidence</span>}
               </span>
             </button>
           </li>

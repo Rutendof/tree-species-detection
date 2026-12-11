@@ -1,6 +1,7 @@
 """HTTP API: identify a photo, rank species for a point, compare now vs 2050."""
 from __future__ import annotations
 
+import asyncio
 import io
 import json
 import os
@@ -16,6 +17,7 @@ from starlette.concurrency import run_in_threadpool
 from . import climate, future, suitability
 from .config import BBOX, MODELS_DIR, SPECIES
 from .identify import Identifier
+from .security import BodyLimitMiddleware, RateLimit, RateLimitMiddleware, SecurityHeadersMiddleware
 
 MAX_UPLOAD = 10 * 1024 * 1024
 ALLOWED = {"JPEG", "PNG", "WEBP"}
@@ -32,11 +34,30 @@ def reliability_label(auc: float | None) -> str:
     return "good" if auc >= 0.8 else "moderate" if auc >= 0.7 else "low"
 
 
+DEFAULT_LIMITS = {"global": (120, 60), "identify": (12, 60), "range": (30, 60)}  # (requests, seconds) per client
+DEV_ORIGINS = "http://localhost:5173,http://localhost:4177,http://127.0.0.1:5173,http://127.0.0.1:4177"
+
+
 def create_app(identifier: Identifier | None = None, models: dict | None = None,
-               sampler: Callable = climate.sample, reliability: dict | None = None) -> FastAPI:
-    app = FastAPI(title="Tree Species Detection", version="0.1.0")
-    app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("MITI_CORS", "*").split(","),
-                       allow_methods=["GET", "POST"], allow_headers=["*"])
+               sampler: Callable = climate.sample, reliability: dict | None = None,
+               limits: dict | None = None, trust_proxy: bool | None = None,
+               identify_concurrency: int | None = None) -> FastAPI:
+    docs = os.environ.get("MITI_DOCS") == "1"  # API docs are an attack-surface map: off unless asked for
+    app = FastAPI(title="Tree Species Detection", version="0.1.0",
+                  docs_url="/docs" if docs else None, redoc_url=None, openapi_url="/openapi.json" if docs else None)
+    lim = {**DEFAULT_LIMITS, **(limits or {})}
+    trust_proxy = os.environ.get("MITI_TRUST_PROXY") == "1" if trust_proxy is None else trust_proxy
+    mk = lambda k: RateLimit(*lim[k]) if k in lim else None  # noqa: E731
+    # added innermost first: CORS, then rate limit, body limit, and security headers outermost
+    origins = [o.strip() for o in os.environ.get("MITI_CORS", DEV_ORIGINS).split(",") if o.strip()]
+    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"],
+                       allow_headers=["content-type"], max_age=600)
+    app.add_middleware(RateLimitMiddleware, overall=mk("global"), trust_proxy=trust_proxy,
+                       rules=[("/identify", mk("identify")), ("/range", mk("range"))])
+    app.add_middleware(BodyLimitMiddleware, limits=[("/identify", MAX_UPLOAD + 64 * 1024)])
+    app.add_middleware(SecurityHeadersMiddleware, trust_proxy=trust_proxy)
+    slots = asyncio.Semaphore(int(os.environ.get("MITI_IDENTIFY_SLOTS", "2")) if identify_concurrency is None else identify_concurrency)
+    ranges: dict = {}  # (species, step) -> response; keys are bounded by species x allowed steps
     state = {"identifier": identifier, "models": models, "auc": reliability}
 
     def get_auc() -> dict:
@@ -73,6 +94,8 @@ def create_app(identifier: Identifier | None = None, models: dict | None = None,
 
     @app.post("/identify")
     async def identify_photo(image: UploadFile = File(...)):
+        if slots.locked():  # shed load instead of queueing unbounded CPU-heavy work
+            raise HTTPException(503, "busy, try again shortly", headers={"Retry-After": "3"})
         data = await image.read(MAX_UPLOAD + 1)
         if len(data) > MAX_UPLOAD:
             raise HTTPException(413, "image is larger than 10 MB")
@@ -82,12 +105,15 @@ def create_app(identifier: Identifier | None = None, models: dict | None = None,
                 raise HTTPException(415, "only JPEG, PNG or WebP images are accepted")
             if img.width * img.height > MAX_PIXELS:
                 raise HTTPException(413, "image dimensions are too large")
+            if getattr(img, "n_frames", 1) > 1:
+                raise HTTPException(415, "animated images are not accepted")
             img.load()
         except Image.DecompressionBombError:
             raise HTTPException(413, "image dimensions are too large") from None
         except (UnidentifiedImageError, OSError):
             raise HTTPException(415, "the file is not a valid image") from None
-        pred = await run_in_threadpool(get_identifier().predict, img)  # keep the event loop free
+        async with slots:
+            pred = await run_in_threadpool(get_identifier().predict, img)  # keep the event loop free
         return {"abstain": pred.abstain, "reason": pred.reason,
                 "top": [{"name": n, "confidence": round(c, 4)} for n, c in pred.top], "note": NOTE}
 
@@ -112,11 +138,14 @@ def create_app(identifier: Identifier | None = None, models: dict | None = None,
                             for r in rows], "note": NOTE}
 
     @app.get("/range")
-    def species_range(species: str, step: float = Query(0.5, ge=0.25, le=5)):
+    def species_range(species: str = Query(..., min_length=1, max_length=80), step: float = Query(0.5, ge=0.5, le=5)):
         """Suitability of one species on a coarse grid, now and in 2050, for drawing on the map."""
         model = get_models().get(species)
         if model is None:
             raise HTTPException(404, "unknown species")
+        step = round(step * 2) / 2  # snap to half-degrees so the cache cannot be flooded with distinct keys
+        if (species, step) in ranges:
+            return ranges[(species, step)]
         min_lon, min_lat, max_lon, max_lat = BBOX
         lons = np.arange(min_lon, max_lon + 1e-9, step)
         lats = np.arange(min_lat, max_lat + 1e-9, step)
@@ -129,7 +158,8 @@ def create_app(identifier: Identifier | None = None, models: dict | None = None,
         now, later = suitability.predict(model, env_now), suitability.predict(model, env_later)
         cells = [[round(float(x), 2), round(float(y), 2), round(float(a), 2), round(float(b), 2)]
                  for (x, y), a, b in zip(pts, now, later)]
-        return {"species": species, "step": step, "cells": cells}
+        ranges[(species, step)] = {"species": species, "step": step, "cells": cells}
+        return ranges[(species, step)]
 
     return app
 
