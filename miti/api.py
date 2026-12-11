@@ -14,7 +14,7 @@ from PIL import Image, UnidentifiedImageError
 from starlette.concurrency import run_in_threadpool
 
 from . import climate, future, suitability
-from .config import MODELS_DIR, SPECIES
+from .config import BBOX, MODELS_DIR, SPECIES
 from .identify import Identifier
 
 MAX_UPLOAD = 10 * 1024 * 1024
@@ -110,6 +110,26 @@ def create_app(identifier: Identifier | None = None, models: dict | None = None,
         return {"species": [{"name": r.name, "now": r.now, "in_2050": r.in_2050, "verdict": r.verdict,
                              "reliability": reliability_label(get_auc().get(r.name))}
                             for r in rows], "note": NOTE}
+
+    @app.get("/range")
+    def species_range(species: str, step: float = Query(0.5, ge=0.25, le=5)):
+        """Suitability of one species on a coarse grid, now and in 2050, for drawing on the map."""
+        model = get_models().get(species)
+        if model is None:
+            raise HTTPException(404, "unknown species")
+        min_lon, min_lat, max_lon, max_lat = BBOX
+        lons = np.arange(min_lon, max_lon + 1e-9, step)
+        lats = np.arange(min_lat, max_lat + 1e-9, step)
+        pts = np.array([(x, y) for y in lats for x in lons])
+        env_now, env_later = sampler(pts, "current"), sampler(pts, "2050")
+        ok = ~(np.isnan(env_now).any(axis=1) | np.isnan(env_later).any(axis=1))
+        pts, env_now, env_later = pts[ok], env_now[ok], env_later[ok]
+        if not len(pts):
+            return {"species": species, "step": step, "cells": []}
+        now, later = suitability.predict(model, env_now), suitability.predict(model, env_later)
+        cells = [[round(float(x), 2), round(float(y), 2), round(float(a), 2), round(float(b), 2)]
+                 for (x, y), a, b in zip(pts, now, later)]
+        return {"species": species, "step": step, "cells": cells}
 
     return app
 

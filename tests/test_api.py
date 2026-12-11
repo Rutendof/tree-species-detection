@@ -109,3 +109,30 @@ def test_identify_rejects_huge_dimensions_even_when_small_on_disk(client):
     assert len(big) < 10 * 1024 * 1024
     r = client.post("/identify", files={"image": ("big.png", big, "image/png")})
     assert r.status_code == 413
+
+
+def test_range_returns_land_cells_with_both_periods(client):
+    r = client.get("/range", params={"species": "Adansonia digitata", "step": 5})
+    body = r.json()
+    assert r.status_code == 200 and body["species"] == "Adansonia digitata"
+    lon, lat, now, later = body["cells"][0]
+    assert 11 <= lon <= 41 and -36 <= lat <= -5
+    assert now > later  # fake sampler: 0.8 now, 0.3 in 2050
+
+
+def test_range_skips_cells_without_climate_data():
+    def holey(points, period="current"):
+        env = np.full((len(points), 7), 0.8)
+        env[points[:, 0] < 20] = np.nan  # pretend the west is ocean
+        return env
+    c = TestClient(api.create_app(models={"Adansonia digitata": Fake()}, sampler=holey, reliability={}))
+    cells = c.get("/range", params={"species": "Adansonia digitata", "step": 5}).json()["cells"]
+    assert cells and all(cell[0] >= 20 for cell in cells)
+
+
+def test_range_unknown_species_is_404(client):
+    assert client.get("/range", params={"species": "Nope nope"}).status_code == 404
+
+
+def test_range_rejects_tiny_step(client):
+    assert client.get("/range", params={"species": "Adansonia digitata", "step": 0.01}).status_code == 422

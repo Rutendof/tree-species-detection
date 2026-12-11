@@ -22,3 +22,6 @@ export const identifyPhoto = (file) => {
   form.append("image", file);
   return fetch(`${BASE}/identify`, { method: "POST", body: form }).then(parse);
 };
+
+export const getRange = (species) =>
+  fetch(`${BASE}/range?species=${encodeURIComponent(species)}&step=0.5`).then(parse);

@@ -1,3 +1,6 @@
+import TreePhoto from "./TreePhoto.jsx";
+import { treeInfo } from "./trees.js";
+
 const LABEL = {
   safe: "Safe bet",
   declining: "Declining by 2050",
@@ -13,7 +16,7 @@ function Bar({ value, tone }) {
   );
 }
 
-export default function Outlook({ data, error, loading }) {
+export default function Outlook({ data, error, loading, onOpen = () => {} }) {
   if (loading) return <p className="muted">Reading the climate here...</p>;
   if (error) {
     return (
@@ -25,22 +28,46 @@ export default function Outlook({ data, error, loading }) {
     );
   }
   if (!data) return <p className="muted">Click anywhere on the map to see which trees suit that place, now and in 2050.</p>;
+  const best = data.species
+    .filter((s) => s.in_2050 >= 0.5 && s.verdict !== "declining")
+    .sort((a, b) => b.in_2050 - a.in_2050)
+    .slice(0, 4);
   return (
     <div>
-      <ul className="rows">
+      {best.length > 0 && (
+        <>
+          <h3 className="h3">Best to plant here for 2050</h3>
+          <div className="cards">
+            {best.map((s) => (
+              <button key={s.name} type="button" className="card" onClick={() => onOpen(s.name)}>
+                <TreePhoto name={s.name} className="card__img" />
+                <span className="card__name">{treeInfo(s.name).common}</span>
+                <span className="card__score">{Math.round(s.in_2050 * 100)}% fit in 2050</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <h3 className="h3">Every species here</h3>
+      <ul className="rows rows--photo">
         {data.species.map((s) => (
-          <li key={s.name} className="row">
-            <div className="row__head">
-              <span className="row__name">{s.name}</span>
-              <span>
-                {s.reliability === "low" && <span className="badge badge--unsuitable" title="Weaker map for this species">Low confidence</span>}{" "}
-                <span className={`badge badge--${s.verdict}`}>{LABEL[s.verdict]}</span>
+          <li key={s.name}>
+            <button type="button" className="row row--btn" onClick={() => onOpen(s.name)}>
+              <TreePhoto name={s.name} className="row__thumb" />
+              <span className="row__main">
+                <span className="row__head">
+                  <span><strong>{treeInfo(s.name).common}</strong> <em className="sci">{s.name}</em></span>
+                  <span>
+                    {s.reliability === "low" && <span className="badge badge--unsuitable" title="Weaker map for this species">Low confidence</span>}{" "}
+                    <span className={`badge badge--${s.verdict}`}>{LABEL[s.verdict]}</span>
+                  </span>
+                </span>
+                <span className="row__bars">
+                  <span className="muted">Now</span><Bar value={s.now} tone="now" />
+                  <span className="muted">2050</span><Bar value={s.in_2050} tone="future" />
+                </span>
               </span>
-            </div>
-            <div className="row__bars">
-              <span className="muted">Now</span><Bar value={s.now} tone="now" />
-              <span className="muted">2050</span><Bar value={s.in_2050} tone="future" />
-            </div>
+            </button>
           </li>
         ))}
       </ul>

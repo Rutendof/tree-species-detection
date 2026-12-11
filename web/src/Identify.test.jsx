@@ -38,3 +38,20 @@ describe("Identify", () => {
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/not a valid image/));
   });
 });
+
+describe("Identify photos", () => {
+  it("shows_the_reference_photo_and_opens_the_species", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ abstain: false, reason: null, top: [{ name: "Kigelia africana", confidence: 0.93 }], note: "n" }),
+    }));
+    const onOpen = vi.fn();
+    render(<Identify onOpen={onOpen} />);
+    upload();
+    await waitFor(() => expect(screen.getByText(/Most likely/)).toBeInTheDocument());
+    expect(screen.getByText("Your photo")).toBeInTheDocument();
+    expect(screen.getAllByAltText("Sausage tree").length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: /See where Sausage tree grows/ }));
+    expect(onOpen).toHaveBeenCalledWith("Kigelia africana");
+  });
+});
