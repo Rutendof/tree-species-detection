@@ -9,3 +9,4 @@ data/
 node_modules/
 web/dist/
 .env
+models/identify/model.onnx

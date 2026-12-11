@@ -31,6 +31,37 @@ Each fold holds out a whole longitude band, so the model is always scored on pla
 
 Median AUC 0.75; range 0.62 to 0.95. Species under 0.70 are shown to users with a low-confidence label.
 
+## Photo identification (observer- and location-disjoint test set)
+
+Backbone `vit_small_patch14_dinov2.lvd142m` (frozen features + linear head). Train 2422, validation 724, test 786 photos.
+
+- Top-1 accuracy: 69.0%
+- Top-3 accuracy: 86.0%
+- Calibration error: 0.101 before, 0.041 after temperature scaling (T=0.82)
+- Abstains on 51.4% of test photos; when it does answer it is right 91.6% of the time (target 90%)
+
+| Species | Top-1 |
+|---|---:|
+| Faidherbia albida | 38% |
+| Combretum erythrophyllum | 38% |
+| Julbernardia globiflora | 38% |
+| Vachellia gerrardii | 43% |
+| Burkea africana | 47% |
+| Brachystegia spiciformis | 50% |
+| Vachellia karroo | 58% |
+| Sclerocarya birrea | 61% |
+| Senegalia nigrescens | 62% |
+| Combretum imberbe | 65% |
+| Diospyros mespiliformis | 74% |
+| Vachellia tortilis | 76% |
+| Ficus sycomorus | 81% |
+| Terminalia sericea | 81% |
+| Adansonia digitata | 83% |
+| Pterocarpus angolensis | 84% |
+| Combretum apiculatum | 84% |
+| Colophospermum mopane | 85% |
+| Kigelia africana | 87% |
+| Jacaranda mimosifolia | 88% |
 
 ## Limitations
 

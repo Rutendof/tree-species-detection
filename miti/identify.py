@@ -86,7 +86,7 @@ class Identifier:
         if np.asarray(image.convert("L"), dtype=float).std() < BLANK_STD:
             return Prediction(top, True, "the image looks blank or flat, not a photo of a tree")
         if top[0][1] < self.threshold:
-            return Prediction(top, True, "not sure: the photo does not clearly match one species")
+            return Prediction(top, True, "The photo does not clearly match one species.")
         return Prediction(top, False, None)
 
 

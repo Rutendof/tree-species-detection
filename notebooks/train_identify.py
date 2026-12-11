@@ -51,7 +51,13 @@ def main():
     idx = {s: i for i, s in enumerate(labels)}
     ytr, yva, yte = (np.array([idx[s] for s in d.species]) for d in (tr, va, te))
     backbone = timm.create_model(BACKBONE, pretrained=True, num_classes=0, img_size=identify.SIZE).eval()
-    Xtr, Xva, Xte = (features(backbone, d.path.tolist()) for d in (tr, va, te))
+    cache = DATA_DIR / "identify_features.npz"
+    if cache.exists():
+        z = np.load(cache)
+        Xtr, Xva, Xte = z["tr"], z["va"], z["te"]
+    else:
+        Xtr, Xva, Xte = (features(backbone, d.path.tolist()) for d in (tr, va, te))
+        np.savez(cache, tr=Xtr, va=Xva, te=Xte)
     best = max(((LogisticRegression(C=c, max_iter=2000).fit(Xtr, ytr), c) for c in (1, 5, 20)),
                key=lambda mc: mc[0].score(Xva, yva))
     clf, C = best
@@ -76,7 +82,7 @@ def main():
     model = Head(backbone, clf.coef_, clf.intercept_).eval()
     torch.onnx.export(model, torch.zeros(1, 3, identify.SIZE, identify.SIZE), str(out / "model.onnx"),
                       input_names=["input"], output_names=["logits"], opset_version=17,
-                      dynamic_axes=None)
+                      dynamic_axes=None, dynamo=False)
     (out / "calibration.json").write_text(json.dumps({"labels": labels, "temperature": T, "threshold": thr}))
     (MODELS_DIR / "identify_metrics.json").write_text(json.dumps(metrics, indent=2))
     print(json.dumps({k: v for k, v in metrics.items() if k != "per_species_top1"}, indent=2))
