@@ -19,5 +19,9 @@ packages = ["miti"]
 [tool.ruff]
 line-length = 100
 
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]  # line length is a style preference here
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
