@@ -1,8 +1,8 @@
-# Miti
+# Tree Species Detection
 
 *Which tree is it, and which trees will still thrive here in 2050?*
 
-Miti does two things for Southern African trees:
+This app does two things for Southern African trees:
 
 1. **Plant for 2050.** Click a spot on the map and it ranks 20 species by how well the climate suits
    them, today and under projected 2050 climate. Each species gets a verdict: a safe bet,
@@ -34,7 +34,7 @@ python scripts/fetch_climate.py        # ~310 MB download, writes ~3 MB of clipp
 uvicorn miti.api:app --port 8000       # trained models are included in models/
 cd web && npm install && npm run dev   # http://localhost:5173
 ```
-Retrain from scratch: `fetch_occurrences.py`, `train_suitability.py`, `fetch_photos.py`,
+Internal package name is `miti`. Retrain from scratch: `fetch_occurrences.py`, `train_suitability.py`, `fetch_photos.py`,
 then `notebooks/train_identify.py` (needs `pip install torch timm`). Tests: `pytest` and `cd web && npm test`.
 
 ## Limits worth knowing

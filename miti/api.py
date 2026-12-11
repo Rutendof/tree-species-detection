@@ -32,7 +32,7 @@ def reliability_label(auc: float | None) -> str:
 
 def create_app(identifier: Identifier | None = None, models: dict | None = None,
                sampler: Callable = climate.sample, reliability: dict | None = None) -> FastAPI:
-    app = FastAPI(title="Miti", version="0.1.0")
+    app = FastAPI(title="Tree Species Detection", version="0.1.0")
     app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("MITI_CORS", "*").split(","),
                        allow_methods=["GET", "POST"], allow_headers=["*"])
     state = {"identifier": identifier, "models": models, "auc": reliability}

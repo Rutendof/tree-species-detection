@@ -1,1 +1,1 @@
-"""Miti: tree identification and climate suitability for Southern Africa."""
+"""Tree Species Detection: tree identification and climate suitability for Southern Africa."""

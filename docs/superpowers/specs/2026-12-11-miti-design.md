@@ -1,4 +1,4 @@
-# Miti - design
+# Tree Species Detection - design
 
 ## Intent and why
 A portfolio project for a Software & Data Solutions Developer that is genuinely useful and

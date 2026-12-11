@@ -9,7 +9,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="header">
-        <h1>Miti</h1>
+        <h1>Tree Species Detection</h1>
         <p>Which tree is it, and which trees will still thrive here in 2050?</p>
       </header>
       <main className="layout">
