@@ -1,3 +1,4 @@
+import Ring from "./Ring.jsx";
 import TreePhoto from "./TreePhoto.jsx";
 import { treeInfo } from "./trees.js";
 
@@ -41,6 +42,8 @@ export default function Outlook({ data, error, loading, onOpen = () => {} }) {
             {best.map((s) => (
               <button key={s.name} type="button" className="card" onClick={() => onOpen(s.name)}>
                 <TreePhoto name={s.name} className="card__img" />
+                <span className="card__shade" />
+                <span className="card__ring"><Ring value={s.in_2050} size={46} tone="future" label={`${treeInfo(s.name).common} fit in 2050`} caption="" /></span>
                 <span className="card__name">{treeInfo(s.name).common}</span>
                 <span className="card__score">{Math.round(s.in_2050 * 100)}% fit in 2050</span>
               </button>

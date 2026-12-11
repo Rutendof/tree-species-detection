@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { identifyPhoto } from "./api.js";
 import TreePhoto from "./TreePhoto.jsx";
 import { makeThumb } from "./thumb.js";
-import { treeInfo } from "./trees.js";
+import examples from "./data/examples.json";
+import { allTrees, treeInfo } from "./trees.js";
 
 export default function Identify({ onOpen = () => {}, onSave = null }) {
   const [state, setState] = useState({ status: "idle" });
@@ -12,11 +13,13 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
   const latest = useRef(0);
   const [thumb, setThumb] = useState(null);
   const [savedId, setSavedId] = useState(false);
+  const [example, setExample] = useState(null);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL?.(preview); }, [preview]);
 
-  async function run(file) {
+  async function run(file, ex = null) {
     if (!file) return;
+    setExample(ex);
     const id = ++latest.current;
     setPreview(URL.createObjectURL?.(file) ?? null);
     setRefIdx(0);
@@ -30,6 +33,12 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
       if (id === latest.current) setState({ status: "error", message: err.message });
     }
   }
+  async function tryExample(ex) {
+    try {
+      const blob = await (await fetch(`${import.meta.env.BASE_URL}examples/${ex.file}`)).blob();
+      run(new File([blob], ex.file, { type: blob.type || "image/jpeg" }), ex);
+    } catch { setState({ status: "error", message: "Could not load the example photo." }); }
+  }
   const onFile = (e) => { run(e.target.files?.[0]); e.target.value = ""; };
   const onDrop = (e) => { e.preventDefault(); setDrag(false); run(e.dataTransfer.files?.[0]); };
 
@@ -39,6 +48,17 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
   return (
     <div>
       {!preview && (
+        <div className="welcome">
+          <div className="collage" aria-hidden="true">
+            {allTrees().filter((_, k) => [0, 1, 5, 12, 11, 15].includes(k)).map((t, k) => (
+              <TreePhoto key={t.name} name={t.name} className={`collage__img collage__img--${k}`} />
+            ))}
+          </div>
+          <h2 className="welcome__title">Know the tree.<br />Plant for 2050.</h2>
+          <p className="welcome__sub">Snap a leaf, bark or whole tree. Get the species, then see where it will still thrive as the climate shifts.</p>
+        </div>
+      )}
+      {!preview && (
         <label className={`upload${drag ? " upload--drag" : ""}`}
                onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={onDrop}>
           <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onFile} />
@@ -46,6 +66,14 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
           <span className="upload__title">Upload a leaf, bark or whole-tree photo</span>
           <span className="muted">Drop it here, or tap to choose · on a phone you can take one now</span>
         </label>
+      )}
+      {!preview && (
+        <div className="examples">
+          <span className="muted">No photo handy? Try an example:</span>
+          {examples.map((ex) => (
+            <button key={ex.name} type="button" className="chip" onClick={() => tryExample(ex)}>{treeInfo(ex.name).common}</button>
+          ))}
+        </div>
       )}
       {preview && (
         <label className="retake">
@@ -66,7 +94,7 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
           <div className="compare">
             <figure>
               {preview ? <img className="compare__img" src={preview} alt="Your photo" /> : <div className="tphoto tphoto--empty">?</div>}
-              <figcaption>Your photo</figcaption>
+              <figcaption>{example ? "Example photo" : "Your photo"}</figcaption>
             </figure>
             <figure>
               <button type="button" className="compare__swap" aria-label="Show another reference photo"
@@ -76,6 +104,9 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
               <figcaption>{result.abstain ? "Closest match" : "Reference"} · tap to flip</figcaption>
             </figure>
           </div>
+          {example && (
+            <p className="credit">Example (a held-out test photo): {example.creator} · <a href={example.licenseUrl} target="_blank" rel="noreferrer">{example.license}</a> · <a href={example.source} target="_blank" rel="noreferrer">iNaturalist</a></p>
+          )}
           {result.abstain ? (
             <p className="unsure" role="status">
               Not sure. {result.reason} Closest guesses are listed below. Compare them with your photo, and please ask an expert.

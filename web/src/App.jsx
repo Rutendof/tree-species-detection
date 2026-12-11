@@ -70,11 +70,11 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="header">
+      <header className="header glass-bar">
         <span className="logo" aria-hidden="true">🌳</span>
         <div className="header__text">
           <h1>Tree Species Detection</h1>
-          <p>Which tree is it, and which trees will still thrive here in 2050?</p>
+          <p>Which tree is it, and where will it thrive in 2050?</p>
         </div>
         <button type="button" className="icon" onClick={toggleTheme} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}>
           {dark ? "☀" : "☾"}
@@ -83,11 +83,14 @@ export default function App() {
       <main className="layout">
         <section className="mapwrap">
           <Map onPick={onPick} at={outlook.at} flyKey={flyKey} dark={dark} range={range} period={period} />
-          <button type="button" className="locate" onClick={locate}>📍 Use my location</button>
-          {focus && <div className="maplegend" aria-hidden="true">
-            <span>Suitable climate: <strong>{period === "now" ? "today" : "2050"}</strong></span>
-            <span className="maplegend__ramp" />
-          </div>}
+          <div className="mapstack">
+            <button type="button" className="locate" onClick={locate}>📍 Use my location</button>
+            {focus && <div className="maplegend" aria-hidden="true">
+              <span>Suitable climate: <strong>{period === "now" ? "today" : "2050"}</strong></span>
+              <span className="maplegend__ramp" />
+              <span className="maplegend__ends"><span>less</span><span>more</span></span>
+            </div>}
+          </div>
         </section>
         <aside className="panel">
           <nav className="tabs" role="tablist">
@@ -115,12 +118,12 @@ export default function App() {
             <Saved favourites={favourites} journal={journal} onOpen={open} onClear={clearAll}
                    onRemoveJournal={(id) => setJournal((j) => j.filter((x) => x.id !== id))} />
           )}
+          <footer className="footer">
+            Guidance only, not expert advice. Never eat or use a plant based on this app. Photos: iNaturalist observers (Creative Commons), credited on each photo.
+            Climate: WorldClim 2.1. Sightings: GBIF. Map © OpenStreetMap contributors.
+          </footer>
         </aside>
       </main>
-      <footer className="footer">
-        Guidance only, not expert advice. Never eat or use a plant based on this app. Photos: iNaturalist observers (Creative Commons), credited on each photo.
-        Climate: WorldClim 2.1. Sightings: GBIF. Map © OpenStreetMap contributors.
-      </footer>
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );

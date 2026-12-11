@@ -55,3 +55,16 @@ describe("Identify photos", () => {
     expect(onOpen).toHaveBeenCalledWith("Kigelia africana");
   });
 });
+
+describe("Identify examples", () => {
+  it("lets_you_try_an_example_without_a_photo", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ blob: async () => new Blob(["x"], { type: "image/jpeg" }) }) // the example photo
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ abstain: false, reason: null, top: [{ name: "Adansonia digitata", confidence: 0.9 }], note: "n" }) });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<Identify />);
+    fireEvent.click(screen.getByRole("button", { name: "Baobab" }));
+    await waitFor(() => expect(screen.getByText(/Most likely/)).toBeInTheDocument());
+    expect(fetchMock.mock.calls[1][0]).toMatch(/\/identify$/);
+  });
+});

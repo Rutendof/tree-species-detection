@@ -37,9 +37,11 @@ export default function Map({ onPick, at = null, flyKey = 0, dark = false, range
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const m = new maplibregl.Map({ container: el.current, style: STYLE, center: [28, -19], zoom: 4.2 });
+    const wide = window.innerWidth > 800; // on desktop the panel floats over the right side of the map
+    const m = new maplibregl.Map({ container: el.current, style: STYLE, attributionControl: false, center: [28, -19], zoom: 4.2, padding: { right: wide ? 470 : 0, left: 0, top: 0, bottom: 0 } });
     map.current = m;
-    m.addControl(new maplibregl.NavigationControl({ showCompass: false }));
+    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-left");
+    m.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-left");
     m.on("load", () => {
       m.addSource("range", { type: "geojson", data: rangeToGeoJSON(null) });
       m.addLayer({ id: "range", type: "fill", source: "range", paint: { "fill-color": colour("now"), "fill-antialias": false } });
@@ -66,7 +68,7 @@ export default function Map({ onPick, at = null, flyKey = 0, dark = false, range
   useEffect(() => {
     if (!ready) return;
     map.current.setPaintProperty("osm", "raster-brightness-max", dark ? 0.55 : 1);
-    map.current.setPaintProperty("osm", "raster-saturation", dark ? -0.4 : 0);
+    map.current.setPaintProperty("osm", "raster-saturation", dark ? -0.4 : -0.35);
   }, [ready, dark]);
 
   useEffect(() => {
