@@ -19,7 +19,7 @@ def make_sets(seed=0):
 
 
 def test_model_scores_wet_cells_higher():
-    (pxy, penv), (bxy, benv) = make_sets()
+    (_pxy, penv), (_bxy, benv) = make_sets()
     model = suitability.train_species(penv, benv)
     wet, dry = np.zeros((1, 7)), np.zeros((1, 7))
     wet[0, 4], dry[0, 4] = 2.0, -2.0
@@ -27,7 +27,7 @@ def test_model_scores_wet_cells_higher():
 
 
 def test_predictions_between_0_and_1():
-    (pxy, penv), (bxy, benv) = make_sets()
+    (_pxy, penv), (_bxy, benv) = make_sets()
     model = suitability.train_species(penv, benv)
     p = suitability.predict(model, np.random.default_rng(1).normal(size=(50, 7)) * 5)
     assert ((p >= 0) & (p <= 1)).all()

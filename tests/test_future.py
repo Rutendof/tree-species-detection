@@ -54,6 +54,6 @@ def test_results_sorted_by_current_suitability():
     models = {"A": Fake(), "B": Fake()}
 
     def sampler(points, period="current"):
-        return np.full((1, 7), 0.9 if period == "current" else 0.9)
+        return np.full((1, 7), 0.9)
     out = future.compare(31.0, -17.0, models, sampler=sampler)
     assert [o.now for o in out] == sorted([o.now for o in out], reverse=True)
