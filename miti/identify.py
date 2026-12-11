@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 import numpy as np
 from PIL import Image
@@ -66,7 +66,7 @@ class Identifier:
         self.temperature, self.threshold = temperature, threshold
 
     @classmethod
-    def load(cls, directory: Path) -> "Identifier":
+    def load(cls, directory: Path) -> Identifier:
         import onnxruntime as ort
 
         directory = Path(directory)

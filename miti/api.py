@@ -1,0 +1,107 @@
+"""HTTP API: identify a photo, rank species for a point, compare now vs 2050."""
+from __future__ import annotations
+
+import io
+import os
+from collections.abc import Callable
+
+import numpy as np
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from PIL import Image, UnidentifiedImageError
+
+from . import climate, future, suitability
+from .config import MODELS_DIR, SPECIES
+from .identify import Identifier
+
+MAX_UPLOAD = 10 * 1024 * 1024
+ALLOWED = {"JPEG", "PNG", "WEBP"}
+Image.MAX_IMAGE_PIXELS = 50_000_000  # decompression-bomb guard (Pillow raises above 2x this)
+NOTE = ("Guidance only, not expert advice. The 2050 view is a model projection under one "
+        "climate scenario (SSP2-4.5, ACCESS-CM2), not a forecast.")
+
+
+def create_app(identifier: Identifier | None = None, models: dict | None = None,
+               sampler: Callable = climate.sample) -> FastAPI:
+    app = FastAPI(title="Miti", version="0.1.0")
+    app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("MITI_CORS", "*").split(","),
+                       allow_methods=["GET", "POST"], allow_headers=["*"])
+    state = {"identifier": identifier, "models": models}
+
+    def get_models() -> dict:
+        if state["models"] is None:
+            state["models"] = suitability.load_models(MODELS_DIR / "suitability")
+        return state["models"]
+
+    def get_identifier() -> Identifier:
+        if state["identifier"] is None:
+            path = MODELS_DIR / "identify"
+            if not (path / "model.onnx").exists():
+                raise HTTPException(503, "identification model is not available")
+            state["identifier"] = Identifier.load(path)
+        return state["identifier"]
+
+    lon_q = Query(..., ge=-180, le=180)
+    lat_q = Query(..., ge=-90, le=90)
+
+    @app.get("/health")
+    def health():
+        return {"status": "ok"}
+
+    @app.get("/species")
+    def species():
+        have = set(get_models())
+        return [{"name": s.name, "common": s.common, "suitability": s.name in have} for s in SPECIES]
+
+    @app.post("/identify")
+    async def identify_photo(image: UploadFile = File(...)):
+        data = await image.read(MAX_UPLOAD + 1)
+        if len(data) > MAX_UPLOAD:
+            raise HTTPException(413, "image is larger than 10 MB")
+        try:
+            img = Image.open(io.BytesIO(data))
+            if img.format not in ALLOWED:
+                raise HTTPException(415, "only JPEG, PNG or WebP images are accepted")
+            img.load()
+        except Image.DecompressionBombError:
+            raise HTTPException(413, "image dimensions are too large") from None
+        except (UnidentifiedImageError, OSError):
+            raise HTTPException(415, "the file is not a valid image") from None
+        pred = get_identifier().predict(img)
+        return {"abstain": pred.abstain, "reason": pred.reason,
+                "top": [{"name": n, "confidence": round(c, 4)} for n, c in pred.top], "note": NOTE}
+
+    @app.get("/suitability")
+    def suitability_at(lon: float = lon_q, lat: float = lat_q, period: str = Query("now", pattern="^(now|2050)$")):
+        try:
+            env = _env(lon, lat, "current" if period == "now" else "2050", sampler)
+        except future.OutsideCoverage:
+            return JSONResponse({"error": "outside_coverage"}, status_code=400)
+        ranked = suitability.rank_species(env, get_models())
+        return {"period": period, "species": [{"name": n, "score": round(s, 3)} for n, s in ranked],
+                "note": NOTE}
+
+    @app.get("/outlook")
+    def outlook(lon: float = lon_q, lat: float = lat_q):
+        try:
+            rows = future.compare(lon, lat, get_models(), sampler=sampler)
+        except future.OutsideCoverage:
+            return JSONResponse({"error": "outside_coverage"}, status_code=400)
+        return {"species": [{"name": r.name, "now": r.now, "in_2050": r.in_2050, "verdict": r.verdict}
+                            for r in rows], "note": NOTE}
+
+    return app
+
+
+def _env(lon: float, lat: float, period: str, sampler: Callable) -> np.ndarray:
+    from .config import in_bbox
+    if not in_bbox(lon, lat):
+        raise future.OutsideCoverage("outside the study area")
+    env = sampler(np.array([[lon, lat]]), period)
+    if np.isnan(env).any():
+        raise future.OutsideCoverage("no climate data here")
+    return env
+
+
+app = create_app()  # models load lazily on first request
