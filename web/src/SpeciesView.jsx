@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Ring from "./Ring.jsx";
 import TreePhoto from "./TreePhoto.jsx";
 import { photoUrl, treeInfo } from "./trees.js";
@@ -10,13 +11,21 @@ const LABEL = { safe: "Safe bet", declining: "Declining by 2050", emerging: "Eme
 export default function SpeciesView({ name, outlook, period, onPeriod, onBack, rangeState, saved = false, onToggleSave = () => {}, onShare = () => {} }) {
   const info = treeInfo(name);
   const [i, setI] = useState(0);
+  const [zoom, setZoom] = useState(false);
+  useEffect(() => {
+    if (!zoom) return undefined;
+    const esc = (e) => e.key === "Escape" && setZoom(false);
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [zoom]);
   const photo = info.photos[i];
   const here = outlook?.species.find((s) => s.name === name);
   return (
     <div className="species">
       <div className="hero">
-        <TreePhoto name={name} photo={photo} className="hero__img" />
-        <div className="hero__shade" />
+        <button type="button" className="hero__open" aria-label="View the full photo" onClick={() => setZoom(true)}>
+          <TreePhoto name={name} photo={photo} fit="contain" className="hero__img" />
+        </button>
         <div className="hero__bar">
           <button type="button" className="glass" onClick={onBack}>← Back</button>
           <span>
@@ -26,10 +35,11 @@ export default function SpeciesView({ name, outlook, period, onPeriod, onBack, r
             <button type="button" className="glass" onClick={onShare}>Share link</button>
           </span>
         </div>
-        <div className="hero__title">
-          <h2 className="species__name">{info.common}</h2>
-          <p className="species__sci">{name}</p>
-        </div>
+        {photo && <span className="hero__kind">{photo.kind === "whole" ? "Whole tree" : "Close-up"} · tap to enlarge</span>}
+      </div>
+      <div className="species__head">
+        <h2 className="species__name">{info.common}</h2>
+        <p className="species__sci">{name}</p>
       </div>
       {photo && (
         <p className="credit">
@@ -43,6 +53,7 @@ export default function SpeciesView({ name, outlook, period, onPeriod, onBack, r
             <button key={p.file} type="button" role="tab" aria-selected={k === i}
                     className={`thumbs__btn${k === i ? " is-on" : ""}`} onClick={() => setI(k)}>
               <img src={photoUrl(p.file)} alt="" loading="lazy" />
+              <span className="thumbs__kind">{p.kind === "whole" ? "Tree" : "Close"}</span>
             </button>
           ))}
         </div>
@@ -72,6 +83,13 @@ export default function SpeciesView({ name, outlook, period, onPeriod, onBack, r
           </div>
         </div>
       ) : <p className="empty">Click the map to see how it fares at a specific spot.</p>}
+      {zoom && photo && createPortal(
+        <div className="lightbox" role="dialog" aria-label="Full photo" onClick={() => setZoom(false)}>
+          <img src={photoUrl(photo.file)} alt={info.common} />
+          <p>{photo.kind === "whole" ? "Whole tree" : "Close-up"} · Photo: {photo.creator} · {photo.license} · tap anywhere to close</p>
+        </div>,
+        document.body,
+      )}
     </div>
   );
 }

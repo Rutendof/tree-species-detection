@@ -229,3 +229,22 @@ img { max-width: 100%; }
   .welcome__title { font-size: 32px; }
   .hero { aspect-ratio: 1; }
 }
+
+/* ---- whole-photo framing: nothing is cropped ---- */
+.fit { position: relative; overflow: hidden; background: var(--tile); display: block; }
+.fit__bg { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(22px) brightness(.8) saturate(1.2); }
+.fit__img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; }
+.compare__img.fit { aspect-ratio: 1; border-radius: 18px; box-shadow: var(--shadow-sm); }
+.hero { aspect-ratio: auto; background: none; box-shadow: none; overflow: visible; }
+.hero__open { display: block; width: 100%; border: 0; padding: 0; background: none; cursor: zoom-in; border-radius: 22px; overflow: hidden; box-shadow: var(--shadow-sm); }
+.hero__img.fit { position: relative; inset: auto; height: auto; aspect-ratio: 4/3; }
+.hero__shade, .hero__title { display: none; }
+.hero__kind { position: absolute; left: 12px; bottom: 12px; font-size: 11px; padding: 4px 10px; border-radius: 999px; color: #fff; background: rgba(14,28,19,.6); backdrop-filter: blur(8px); pointer-events: none; }
+.species__head { margin: 14px 2px 0; }
+.species__name { color: var(--ink); text-shadow: none; font-size: 34px; }
+.species__sci { color: var(--muted); opacity: 1; margin: 4px 0 0; }
+.thumbs__btn { position: relative; }
+.thumbs__kind { position: absolute; inset: auto 0 0; font-size: 9px; text-align: center; color: #fff; background: rgba(6,16,9,.6); padding: 1px 0; }
+.lightbox { position: fixed; inset: 0; z-index: 40; background: rgba(5,12,8,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; cursor: zoom-out; animation: fadeup .25s ease-out; }
+.lightbox img { max-width: 96vw; max-height: 84vh; border-radius: 12px; object-fit: contain; }
+.lightbox p { margin: 0; color: #d6e2d6; font-size: 13px; text-align: center; }

@@ -36,6 +36,20 @@ describe("SpeciesView", () => {
   });
 });
 
+describe("SpeciesView full photo", () => {
+  it("opens_the_whole_photo_and_closes_on_escape", () => {
+    render(<SpeciesView name="Adansonia digitata" onBack={() => {}} onPeriod={() => {}} period="now" />);
+    fireEvent.click(screen.getByRole("button", { name: /View the full photo/ }));
+    expect(screen.getByRole("dialog", { name: "Full photo" })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+  it("leads_with_the_whole_tree_photo", () => {
+    render(<SpeciesView name="Adansonia digitata" onBack={() => {}} onPeriod={() => {}} period="now" />);
+    expect(screen.getByText(/Whole tree · tap to enlarge/)).toBeInTheDocument();
+  });
+});
+
 describe("rangeToGeoJSON", () => {
   it("makes_a_square_per_cell_carrying_both_periods", () => {
     const g = rangeToGeoJSON({ step: 1, cells: [[30, -20, 0.9, 0.4]] });

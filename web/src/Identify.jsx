@@ -93,13 +93,13 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
         <div className="result">
           <div className="compare">
             <figure>
-              {preview ? <img className="compare__img" src={preview} alt="Your photo" /> : <div className="tphoto tphoto--empty">?</div>}
+              {preview ? <TreePhoto name={best.name} src={preview} alt="Your photo" fit="contain" className="compare__img" /> : <div className="tphoto tphoto--empty">?</div>}
               <figcaption>{example ? "Example photo" : "Your photo"}</figcaption>
             </figure>
             <figure>
               <button type="button" className="compare__swap" aria-label="Show another reference photo"
                       onClick={() => setRefIdx((refIdx + 1) % Math.max(info.photos.length, 1))}>
-                <TreePhoto name={best.name} photo={info.photos[refIdx]} className="compare__img" />
+                <TreePhoto name={best.name} photo={info.photos[refIdx]} fit="contain" className="compare__img" />
               </button>
               <figcaption>{result.abstain ? "Closest match" : "Reference"} · tap to flip</figcaption>
             </figure>
