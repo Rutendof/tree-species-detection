@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+data/
+.superpowers/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+node_modules/
+web/dist/
+.env
