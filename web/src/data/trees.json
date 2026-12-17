@@ -1,0 +1,802 @@
+[
+ {
+  "name": "Colophospermum mopane",
+  "common": "Mopane",
+  "slug": "Colophospermum_mopane",
+  "tip": "Look for paired leaflets joined at the base like a butterfly, on a tree of hot, low-lying country.",
+  "photos": [
+   {
+    "file": "Colophospermum_mopane/1.jpg",
+    "kind": "whole",
+    "creator": "Vaughan Jessnitz",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/472519875/original.jpeg"
+   },
+   {
+    "file": "Colophospermum_mopane/2.jpg",
+    "kind": "detail",
+    "creator": "Lovemore Moyo",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/672310445/original.jpg"
+   },
+   {
+    "file": "Colophospermum_mopane/3.jpg",
+    "kind": "detail",
+    "creator": "fynbos",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/680899810/original.jpg"
+   },
+   {
+    "file": "Colophospermum_mopane/4.jpg",
+    "kind": "detail",
+    "creator": "robburrett",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/617188187/original.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Adansonia digitata",
+  "common": "Baobab",
+  "slug": "Adansonia_digitata",
+  "tip": "An enormous swollen trunk, bare branches for much of the year, and large hand-shaped leaves.",
+  "photos": [
+   {
+    "file": "Adansonia_digitata/1.jpg",
+    "kind": "whole",
+    "creator": "caroline kruger",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/757063526/original.jpg"
+   },
+   {
+    "file": "Adansonia_digitata/2.jpg",
+    "kind": "detail",
+    "creator": "Hemal",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/614432485/original.jpg"
+   },
+   {
+    "file": "Adansonia_digitata/3.jpg",
+    "kind": "detail",
+    "creator": "Marina Nikonorova",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/675948410/original.jpg"
+   },
+   {
+    "file": "Adansonia_digitata/4.jpg",
+    "kind": "detail",
+    "creator": "Rebecca",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/670156362/original.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Brachystegia spiciformis",
+  "common": "Msasa",
+  "slug": "Brachystegia_spiciformis",
+  "tip": "A flat-topped miombo tree whose new leaves flush coppery red in spring.",
+  "photos": [
+   {
+    "file": "Brachystegia_spiciformis/1.jpg",
+    "kind": "whole",
+    "creator": "tharina",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/238628959/original.jpeg"
+   },
+   {
+    "file": "Brachystegia_spiciformis/2.jpg",
+    "kind": "detail",
+    "creator": "bergiberg",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/705449723/original.jpg"
+   },
+   {
+    "file": "Brachystegia_spiciformis/3.jpg",
+    "kind": "detail",
+    "creator": "robburrett",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/683222518/original.jpg"
+   },
+   {
+    "file": "Brachystegia_spiciformis/4.jpg",
+    "kind": "detail",
+    "creator": "Rémi Cardinael",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/132590765/original.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Julbernardia globiflora",
+  "common": "Mnondo",
+  "slug": "Julbernardia_globiflora",
+  "tip": "A miombo woodland tree with feathery compound leaves, often growing alongside msasa.",
+  "photos": [
+   {
+    "file": "Julbernardia_globiflora/1.jpg",
+    "kind": "whole",
+    "creator": "Hieronymus",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/613413853/original.jpg"
+   },
+   {
+    "file": "Julbernardia_globiflora/2.jpg",
+    "kind": "detail",
+    "creator": "Rémi Cardinael",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/132591286/original.jpg"
+   },
+   {
+    "file": "Julbernardia_globiflora/3.jpg",
+    "kind": "detail",
+    "creator": "robburrett",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/681472397/original.jpg"
+   },
+   {
+    "file": "Julbernardia_globiflora/4.jpg",
+    "kind": "detail",
+    "creator": "Edna Manjate",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/536998138/original.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Pterocarpus angolensis",
+  "common": "Mukwa (wild teak)",
+  "slug": "Pterocarpus_angolensis",
+  "tip": "Round, flat, winged pods with a bristly centre, and compound leaves on a spreading tree.",
+  "photos": [
+   {
+    "file": "Pterocarpus_angolensis/1.jpg",
+    "kind": "whole",
+    "creator": "Joseph Heymans",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/433383139/original.jpeg"
+   },
+   {
+    "file": "Pterocarpus_angolensis/2.jpg",
+    "kind": "detail",
+    "creator": "i_c_riddell",
+    "license": "CC BY",
+    "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/494888967/original.jpg"
+   },
+   {
+    "file": "Pterocarpus_angolensis/3.jpg",
+    "kind": "detail",
+    "creator": "GLENN STOCKIL",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/587003185/original.jpg"
+   },
+   {
+    "file": "Pterocarpus_angolensis/4.jpg",
+    "kind": "detail",
+    "creator": "Stephane Philizot",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/602487666/original.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Sclerocarya birrea",
+  "common": "Marula",
+  "slug": "Sclerocarya_birrea",
+  "tip": "Mottled grey bark that flakes in patches, and plum-sized yellow fruit.",
+  "photos": [
+   {
+    "file": "Sclerocarya_birrea/1.jpg",
+    "kind": "whole",
+    "creator": "Julie Clarke Havemann",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/640942525/original.jpg"
+   },
+   {
+    "file": "Sclerocarya_birrea/2.jpg",
+    "kind": "detail",
+    "creator": "robburrett",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/617188497/original.jpg"
+   },
+   {
+    "file": "Sclerocarya_birrea/3.jpg",
+    "kind": "detail",
+    "creator": "Sascha Schumann",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/606443125/original.jpg"
+   },
+   {
+    "file": "Sclerocarya_birrea/4.jpg",
+    "kind": "detail",
+    "creator": "marinus89",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/626363313/original.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Senegalia nigrescens",
+  "common": "Knobthorn",
+  "slug": "Senegalia_nigrescens",
+  "tip": "Corky knobs studded with thorns on the trunk and branches.",
+  "photos": [
+   {
+    "file": "Senegalia_nigrescens/1.jpg",
+    "kind": "whole",
+    "creator": "Sibella Murray",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/542869122/original.jpg"
+   },
+   {
+    "file": "Senegalia_nigrescens/2.jpg",
+    "kind": "detail",
+    "creator": "Mashudu",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/503140052/original.jpeg"
+   },
+   {
+    "file": "Senegalia_nigrescens/3.jpg",
+    "kind": "detail",
+    "creator": "Aman Pati",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/386470157/original.jpeg"
+   },
+   {
+    "file": "Senegalia_nigrescens/4.jpg",
+    "kind": "detail",
+    "creator": "brianrode",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/714269986/original.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Vachellia tortilis",
+  "common": "Umbrella thorn",
+  "slug": "Vachellia_tortilis",
+  "tip": "A flat-topped umbrella crown, paired thorns, and pods coiled into tight spirals.",
+  "photos": [
+   {
+    "file": "Vachellia_tortilis/1.jpg",
+    "kind": "whole",
+    "creator": "Mashudu",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/769192264/original.jpg"
+   },
+   {
+    "file": "Vachellia_tortilis/2.jpg",
+    "kind": "detail",
+    "creator": "hilmaamupolo",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/667367487/original.jpg"
+   },
+   {
+    "file": "Vachellia_tortilis/3.jpg",
+    "kind": "detail",
+    "creator": "Conrad Barberton",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/693498360/original.jpg"
+   },
+   {
+    "file": "Vachellia_tortilis/4.jpg",
+    "kind": "detail",
+    "creator": "cednik",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/626404799/original.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Vachellia karroo",
+  "common": "Sweet thorn",
+  "slug": "Vachellia_karroo",
+  "tip": "Yellow powder-puff flowers and long, straight, white paired thorns.",
+  "photos": [
+   {
+    "file": "Vachellia_karroo/1.jpg",
+    "kind": "whole",
+    "creator": "Craig Peter",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/609501543/original.jpg"
+   },
+   {
+    "file": "Vachellia_karroo/2.jpg",
+    "kind": "detail",
+    "creator": "Shaun Swanepoel",
+    "license": "CC BY",
+    "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/610362040/original.jpg"
+   },
+   {
+    "file": "Vachellia_karroo/3.jpg",
+    "kind": "detail",
+    "creator": "Michelle Griffith",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/611921004/original.jpg"
+   },
+   {
+    "file": "Vachellia_karroo/4.jpg",
+    "kind": "detail",
+    "creator": "zukhanye",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/615180811/original.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Vachellia gerrardii",
+  "common": "Red thorn",
+  "slug": "Vachellia_gerrardii",
+  "tip": "Grey-green feathery foliage, paired thorns, and a rounded, spreading crown.",
+  "photos": [
+   {
+    "file": "Vachellia_gerrardii/1.jpg",
+    "kind": "whole",
+    "creator": "Troos van der Merwe",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/272091404/original.jpg"
+   },
+   {
+    "file": "Vachellia_gerrardii/2.jpg",
+    "kind": "detail",
+    "creator": "chulok",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/332502434/original.jpeg"
+   },
+   {
+    "file": "Vachellia_gerrardii/3.jpg",
+    "kind": "detail",
+    "creator": "Mashudu",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/520036024/original.jpg"
+   },
+   {
+    "file": "Vachellia_gerrardii/4.jpg",
+    "kind": "detail",
+    "creator": "Alison Young",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/284434261/original.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Faidherbia albida",
+  "common": "Apple-ring acacia",
+  "slug": "Faidherbia_albida",
+  "tip": "A tree that is leafless in the wet season and leafy in the dry, with orange, curled pods.",
+  "photos": [
+   {
+    "file": "Faidherbia_albida/1.jpg",
+    "kind": "whole",
+    "creator": "Timothy Whitehead",
+    "license": "CC BY",
+    "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/553161554/original.jpg"
+   },
+   {
+    "file": "Faidherbia_albida/2.jpg",
+    "kind": "detail",
+    "creator": "Karen Greenough",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/607467249/original.jpg"
+   },
+   {
+    "file": "Faidherbia_albida/3.jpg",
+    "kind": "detail",
+    "creator": "DESERT MASTER",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/520283217/original.jpg"
+   },
+   {
+    "file": "Faidherbia_albida/4.jpg",
+    "kind": "detail",
+    "creator": "Thomas Flatt",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/687780672/original.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Jacaranda mimosifolia",
+  "common": "Jacaranda",
+  "slug": "Jacaranda_mimosifolia",
+  "tip": "Fern-like leaves and masses of blue-purple trumpet flowers in spring.",
+  "photos": [
+   {
+    "file": "Jacaranda_mimosifolia/1.jpg",
+    "kind": "whole",
+    "creator": "Nokukhanya Masango",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/628757196/original.jpg"
+   },
+   {
+    "file": "Jacaranda_mimosifolia/2.jpg",
+    "kind": "detail",
+    "creator": "Tim Johnstone",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/626016405/original.jpg"
+   },
+   {
+    "file": "Jacaranda_mimosifolia/3.jpg",
+    "kind": "detail",
+    "creator": "Cheryl Ames",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/629643581/original.jpg"
+   },
+   {
+    "file": "Jacaranda_mimosifolia/4.jpg",
+    "kind": "detail",
+    "creator": "Cleverson C. Tonello",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/681508008/original.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Kigelia africana",
+  "common": "Sausage tree",
+  "slug": "Kigelia_africana",
+  "tip": "Long, heavy, sausage-shaped fruit hanging from cords, and large dark red flowers.",
+  "photos": [
+   {
+    "file": "Kigelia_africana/1.jpg",
+    "kind": "whole",
+    "creator": "Jonathan Rossouw",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/643120190/original.jpg"
+   },
+   {
+    "file": "Kigelia_africana/2.jpg",
+    "kind": "detail",
+    "creator": "Mani Aindhala",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/660540043/original.jpg"
+   },
+   {
+    "file": "Kigelia_africana/3.jpg",
+    "kind": "detail",
+    "creator": "Shivdatt Mishra",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/651977882/original.jpg"
+   },
+   {
+    "file": "Kigelia_africana/4.jpg",
+    "kind": "detail",
+    "creator": "Man",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/690119796/original.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Terminalia sericea",
+  "common": "Silver cluster-leaf",
+  "slug": "Terminalia_sericea",
+  "tip": "Silvery, silky leaves clustered at the branch tips, and pink-tinged winged fruit.",
+  "photos": [
+   {
+    "file": "Terminalia_sericea/1.jpg",
+    "kind": "whole",
+    "creator": "dune_ninja",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/610150291/original.jpg"
+   },
+   {
+    "file": "Terminalia_sericea/2.jpg",
+    "kind": "detail",
+    "creator": "Tyler Wilce",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/700963361/original.jpg"
+   },
+   {
+    "file": "Terminalia_sericea/3.jpg",
+    "kind": "detail",
+    "creator": "Madzivha Oritonda",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/612113361/original.jpg"
+   },
+   {
+    "file": "Terminalia_sericea/4.jpg",
+    "kind": "detail",
+    "creator": "Pedro Beja",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/464534972/original.jpeg"
+   }
+  ]
+ },
+ {
+  "name": "Combretum apiculatum",
+  "common": "Red bushwillow",
+  "slug": "Combretum_apiculatum",
+  "tip": "Leaves with a small drawn-out tip, and four-winged fruit that turns reddish.",
+  "photos": [
+   {
+    "file": "Combretum_apiculatum/1.jpg",
+    "kind": "whole",
+    "creator": "Luke Goddard",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/531242672/original.jpg"
+   },
+   {
+    "file": "Combretum_apiculatum/2.jpg",
+    "kind": "detail",
+    "creator": "thanti",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/508415403/original.jpg"
+   },
+   {
+    "file": "Combretum_apiculatum/3.jpg",
+    "kind": "detail",
+    "creator": "Julie Clarke Havemann",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/635962576/original.jpg"
+   },
+   {
+    "file": "Combretum_apiculatum/4.jpg",
+    "kind": "detail",
+    "creator": "Prince Molokomme",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/656021922/original.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Combretum imberbe",
+  "common": "Leadwood",
+  "slug": "Combretum_imberbe",
+  "tip": "Very hard, pale grey bark in a blocky pattern, on a large, slow-growing tree.",
+  "photos": [
+   {
+    "file": "Combretum_imberbe/1.jpg",
+    "kind": "whole",
+    "creator": "Riana Fourie",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/646513204/original.jpg"
+   },
+   {
+    "file": "Combretum_imberbe/2.jpg",
+    "kind": "detail",
+    "creator": "Amalia Iilonga",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/589022877/original.jpg"
+   },
+   {
+    "file": "Combretum_imberbe/3.jpg",
+    "kind": "detail",
+    "creator": "DESERT MASTER",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/524881048/original.jpg"
+   },
+   {
+    "file": "Combretum_imberbe/4.jpg",
+    "kind": "detail",
+    "creator": "AMOUR VENTER",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/749426454/original.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Combretum erythrophyllum",
+  "common": "River bushwillow",
+  "slug": "Combretum_erythrophyllum",
+  "tip": "Grows beside rivers, with peeling, patchy bark and four-winged fruit.",
+  "photos": [
+   {
+    "file": "Combretum_erythrophyllum/1.jpg",
+    "kind": "whole",
+    "creator": "Imma",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/602432234/original.jpg"
+   },
+   {
+    "file": "Combretum_erythrophyllum/2.jpg",
+    "kind": "detail",
+    "creator": "Mashudu",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/674094607/original.jpg"
+   },
+   {
+    "file": "Combretum_erythrophyllum/3.jpg",
+    "kind": "detail",
+    "creator": "Ann",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/350937177/original.jpeg"
+   },
+   {
+    "file": "Combretum_erythrophyllum/4.jpg",
+    "kind": "detail",
+    "creator": "pete_leroux",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/359714434/original.jpeg"
+   }
+  ]
+ },
+ {
+  "name": "Burkea africana",
+  "common": "Wild seringa",
+  "slug": "Burkea_africana",
+  "tip": "Large feathery compound leaves, and a flat-topped crown on sandy soils.",
+  "photos": [
+   {
+    "file": "Burkea_africana/1.jpg",
+    "kind": "whole",
+    "creator": "fellmore",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/352334049/original.jpg"
+   },
+   {
+    "file": "Burkea_africana/2.jpg",
+    "kind": "detail",
+    "creator": "Connor Ryan",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/646681546/original.jpg"
+   },
+   {
+    "file": "Burkea_africana/3.jpg",
+    "kind": "detail",
+    "creator": "Mark Heystek",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/546218853/original.jpg"
+   },
+   {
+    "file": "Burkea_africana/4.jpg",
+    "kind": "detail",
+    "creator": "feathervet",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/607938323/original.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Ficus sycomorus",
+  "common": "Sycamore fig",
+  "slug": "Ficus_sycomorus",
+  "tip": "Clusters of fruit growing straight from the trunk and branches, on a river-loving fig.",
+  "photos": [
+   {
+    "file": "Ficus_sycomorus/1.jpg",
+    "kind": "whole",
+    "creator": "Gigi Laidler",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/533501625/original.jpg"
+   },
+   {
+    "file": "Ficus_sycomorus/2.jpg",
+    "kind": "detail",
+    "creator": "Jean Jacques Godon",
+    "license": "CC BY",
+    "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/582512166/original.jpg"
+   },
+   {
+    "file": "Ficus_sycomorus/3.jpg",
+    "kind": "detail",
+    "creator": "Major Scientist",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/618956213/original.jpg"
+   },
+   {
+    "file": "Ficus_sycomorus/4.jpg",
+    "kind": "detail",
+    "creator": "Megan",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/609443226/original.jpg"
+   }
+  ]
+ },
+ {
+  "name": "Diospyros mespiliformis",
+  "common": "Jackalberry",
+  "slug": "Diospyros_mespiliformis",
+  "tip": "Dark, glossy leaves, rough dark bark, and small yellowish fruit eaten by wildlife.",
+  "photos": [
+   {
+    "file": "Diospyros_mespiliformis/1.jpg",
+    "kind": "whole",
+    "creator": "dune_ninja",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/544256895/original.jpg"
+   },
+   {
+    "file": "Diospyros_mespiliformis/2.jpg",
+    "kind": "detail",
+    "creator": "brianrode",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/473847312/original.jpg"
+   },
+   {
+    "file": "Diospyros_mespiliformis/3.jpg",
+    "kind": "detail",
+    "creator": "Ntsakisi Masia",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/414145432/original.jpeg"
+   },
+   {
+    "file": "Diospyros_mespiliformis/4.jpg",
+    "kind": "detail",
+    "creator": "Mashudu",
+    "license": "CC BY-NC",
+    "licenseUrl": "http://creativecommons.org/licenses/by-nc/4.0/",
+    "source": "https://inaturalist-open-data.s3.amazonaws.com/photos/756945188/original.jpg"
+   }
+  ]
+ }
+]

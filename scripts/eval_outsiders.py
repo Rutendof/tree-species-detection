@@ -1,7 +1,5 @@
 """How well does 'not sure' reject trees outside the 20 species, and what does it cost on the 20?
 Usage: python scripts/eval_outsiders.py   (needs data/outsiders from fetch_outsiders.py)"""
-import json
-
 import numpy as np
 import pandas as pd
 from PIL import Image
