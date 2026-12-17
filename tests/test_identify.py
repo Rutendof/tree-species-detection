@@ -57,3 +57,31 @@ def test_threshold_meets_target_precision_on_validation():
     conf, pred = probs.max(1), probs.argmax(1)
     keep = conf >= thr
     assert keep.sum() > 0 and (pred[keep] == labels[keep]).mean() >= 0.9
+
+
+def test_middle_confidence_is_a_possible_match_not_a_confident_one():
+    ident = identify.Identifier(lambda im: np.array([2.0, 0.0, 0.0, 0.0]), LABELS, 1.0, 0.5, strong_threshold=0.9)
+    p = ident.predict(img(1))
+    assert not p.abstain and p.level == "possible" and p.reason and p.top[0][1] < 0.9
+
+
+def test_high_confidence_is_a_confident_match():
+    ident = identify.Identifier(lambda im: np.array([9.0, 0.0, 0.0, 0.0]), LABELS, 1.0, 0.5, strong_threshold=0.9)
+    p = ident.predict(img(1))
+    assert not p.abstain and p.level == "high" and p.reason is None
+
+
+def test_low_confidence_level_is_unsure():
+    assert make([0.1, 0.0, 0.05, 0.02]).predict(img(5)).level == "unsure"
+
+
+def test_strong_threshold_defaults_to_the_old_threshold():
+    ident = identify.Identifier(lambda im: np.array([9.0, 0.0, 0.0, 0.0]), LABELS, 1.0, 0.5)
+    assert ident.strong_threshold == 0.5
+
+
+def test_choose_strong_threshold_limits_outsiders_accepted():
+    outsiders = np.array([0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 0.99, 0.55, 0.65])
+    t = identify.choose_strong_threshold(outsiders, max_accepted=0.2)
+    assert (outsiders >= t).mean() <= 0.2
+    assert (outsiders >= t - 1e-9).sum() >= 1

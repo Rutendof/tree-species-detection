@@ -222,3 +222,5 @@ button { font: inherit; color: inherit; }
   .tabs { top: 55dvh; }
 }
 @media (min-width: 801px) and (max-width: 1100px) { .panel { width: 380px; } }
+
+.conf--low { color: var(--clay); border: 1px dashed var(--clay); }

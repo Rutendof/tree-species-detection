@@ -91,3 +91,18 @@ describe("Identify capture", () => {
     expect(inputs.every((i) => i.accept === "image/*")).toBe(true);
   });
 });
+
+describe("Identify possible match", () => {
+  it("hedges_a_middle_confidence_answer_and_does_not_offer_to_save_it", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ abstain: false, level: "possible", reason: "Only a possible match.", top: [{ name: "Ficus sycomorus", confidence: 0.7 }] }),
+    }));
+    render(<Identify onSave={() => {}} />);
+    fireEvent.change(document.querySelector("input[type=file]"), { target: { files: [new File(["x"], "a.png", { type: "image/png" })] } });
+    await waitFor(() => expect(screen.getByText(/Possible match/)).toBeInTheDocument());
+    expect(screen.queryByText(/Most likely/)).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent(/only knows 20/);
+    expect(screen.queryByText(/Save to my journal/)).toBeNull();
+  });
+});

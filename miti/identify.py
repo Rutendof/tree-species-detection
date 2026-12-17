@@ -52,18 +52,31 @@ def choose_abstain_threshold(probs: np.ndarray, labels: np.ndarray,
     return 1.01  # never confident enough: always abstain
 
 
+def choose_strong_threshold(outsider_conf: np.ndarray, max_accepted: float = 0.05) -> float:
+    """Lowest confidence at which at most max_accepted of photos of trees outside the 20 species still pass.
+    outsider_conf is the top probability the model gives each such photo."""
+    conf = np.sort(np.asarray(outsider_conf, dtype=float))
+    for t in np.unique(conf):
+        if (conf >= t).mean() <= max_accepted:
+            return float(t)
+    return float(conf.max()) + 1e-6
+
+
 @dataclass(frozen=True)
 class Prediction:
     top: list[tuple[str, float]]
     abstain: bool
     reason: str | None
+    level: str = "high"  # "high" | "possible" | "unsure"
 
 
 class Identifier:
     def __init__(self, logits_fn: Callable[[Image.Image], np.ndarray], labels: list[str],
-                 temperature: float, threshold: float):
+                 temperature: float, threshold: float, strong_threshold: float | None = None):
         self._logits, self.labels = logits_fn, labels
         self.temperature, self.threshold = temperature, threshold
+        # above this the answer is "most likely"; between the two it is only a "possible match"
+        self.strong_threshold = threshold if strong_threshold is None else max(strong_threshold, threshold)
 
     @classmethod
     def load(cls, directory: Path) -> Identifier:
@@ -77,17 +90,20 @@ class Identifier:
         def logits_fn(im: Image.Image) -> np.ndarray:
             return sess.run(None, {name: preprocess(im)})[0][0]
 
-        return cls(logits_fn, meta["labels"], meta["temperature"], meta["threshold"])
+        return cls(logits_fn, meta["labels"], meta["temperature"], meta["threshold"], meta.get("strong_threshold"))
 
     def predict(self, image: Image.Image) -> Prediction:
         probs = softmax(np.asarray(self._logits(image), dtype=float) / self.temperature)
         order = np.argsort(probs)[::-1][:3]
         top = [(self.labels[i], float(probs[i])) for i in order]
         if np.asarray(image.convert("L"), dtype=float).std() < BLANK_STD:
-            return Prediction(top, True, "the image looks blank or flat, not a photo of a tree")
+            return Prediction(top, True, "the image looks blank or flat, not a photo of a tree", "unsure")
         if top[0][1] < self.threshold:
-            return Prediction(top, True, "The photo does not clearly match one species.")
-        return Prediction(top, False, None)
+            return Prediction(top, True, "The photo does not clearly match one species.", "unsure")
+        if top[0][1] < self.strong_threshold:
+            return Prediction(top, False, "Only a possible match. If this tree is not one of the 20 species, "
+                                          "it is still matched to the closest one.", "possible")
+        return Prediction(top, False, None, "high")
 
 
 def preprocess(im: Image.Image) -> np.ndarray:

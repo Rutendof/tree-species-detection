@@ -60,7 +60,7 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
       {!preview && (
         <div className="welcome">
           <h2 className="welcome__title">Identify a tree from a photo</h2>
-          <p className="welcome__sub">Upload a picture of a leaf, the bark or the whole tree. The app compares it with 20 Southern African species, tells you how sure it is, and then shows where that tree can still grow in 2050.</p>
+          <p className="welcome__sub">Upload a picture of a leaf, the bark or the whole tree. The app only knows 20 Southern African species and compares your photo with those, tells you how sure it is, and then shows where that tree can still grow in 2050.</p>
           <button type="button" className="daytree" onClick={() => onOpen(dayTree().name)}>
             <TreePhoto name={dayTree().name} fit="contain" className="daytree__img" />
             <span className="daytree__cap"><span className="h3">Tree of the day</span><strong>{dayTree().common}</strong><em className="sci">{dayTree().name}</em></span>
@@ -72,7 +72,7 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
              onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={onDrop}>
           <Camera size={26} />
           <span className="upload__title">Identify a tree</span>
-          <span className="muted">Drop a photo here, or choose how to add one.</span>
+          <span className="muted">Drop a photo here, or choose how to add one. Only the 20 species in the Guide can be recognised.</span>
           <span className="upload__actions">
             <label className="btn btn--primary">
               <input type="file" accept="image/*" capture="environment" onChange={onFile} />
@@ -129,14 +129,23 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
             <p className="unsure" role="status">
               Not sure. {result.reason} Closest guesses are listed below. Compare them with your photo, and please ask an expert.
             </p>
+          ) : result.level === "possible" ? (
+            <>
+              <p className="match">Possible match: <strong>{info.common}</strong> <em className="sci">{best.name}</em>
+                <span className="conf conf--low">{Math.round(best.confidence * 100)}% sure</span></p>
+              <p className="unsure" role="status">
+                Not certain. This app only knows 20 Southern African species, so a different tree is still matched to the
+                closest one. Flip the reference photo and compare leaves, bark and shape before you trust this.
+              </p>
+            </>
           ) : (
             <p className="match">Most likely: <strong>{info.common}</strong> <em className="sci">{best.name}</em>
               <span className="conf">{Math.round(best.confidence * 100)}% sure</span></p>
           )}
           <button type="button" className="btn btn--primary btn--wide" onClick={() => onOpen(best.name)}>
-            {result.abstain ? "See the closest match" : `See where ${info.common} grows`}
+            {result.abstain ? "See the closest match" : result.level === "possible" ? `See where ${info.common} would grow` : `See where ${info.common} grows`}
           </button>
-          {onSave && !result.abstain && (
+          {onSave && !result.abstain && result.level !== "possible" && (
             <button type="button" className="btn btn--wide" disabled={savedId}
                     onClick={() => { onSave({ name: best.name, confidence: best.confidence, thumb }); setSavedId(true); }}>
               {savedId ? "Saved to journal" : "Save to my journal"}
