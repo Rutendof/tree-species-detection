@@ -20,7 +20,10 @@ This app does two things for Southern African trees:
 - **Suitability:** one gradient-boosted model per species, presence vs target-group background on
   7 climate variables, one record per ~9 km cell, evaluated with spatial-block cross-validation.
 - **Identification:** frozen DINOv2 features and a linear head, temperature-scaled, with an abstain
-  threshold chosen on validation data to hit 90% precision when it does answer. Photos are split so
+  threshold chosen on validation data to hit 90% precision when it does answer. Trees outside the 20 species are still matched to the closest one, so the answer has three levels:
+  "most likely" (strong threshold, set so about 5% of photos of 36 other tree species reach it; 10% on
+  species held out of the tuning), "possible match" (between the two thresholds, with a warning), and "not sure".
+  `scripts/fetch_outsiders.py` and `scripts/eval_outsiders.py` reproduce this. Photos are split so
   no observer and no location appears in both training and test.
 - **API:** FastAPI (`/identify`, `/outlook`, `/suitability`, `/species`, `/health`) with upload
   validation: 10 MB limit, JPEG/PNG/WebP only, decompression-bomb guard, nothing written to disk.

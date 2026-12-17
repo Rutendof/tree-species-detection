@@ -114,7 +114,7 @@ def create_app(identifier: Identifier | None = None, models: dict | None = None,
             raise HTTPException(415, "the file is not a valid image") from None
         async with slots:
             pred = await run_in_threadpool(get_identifier().predict, img)  # keep the event loop free
-        return {"abstain": pred.abstain, "reason": pred.reason,
+        return {"abstain": pred.abstain, "level": pred.level, "reason": pred.reason,
                 "top": [{"name": n, "confidence": round(c, 4)} for n, c in pred.top], "note": NOTE}
 
     @app.get("/suitability")
