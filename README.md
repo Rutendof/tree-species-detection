@@ -2,6 +2,8 @@
 
 *Which tree is it, and which trees will still thrive here in 2050?*
 
+**Live demo: https://tree-species-detection.vercel.app**
+
 This app does two things for Southern African trees:
 
 1. **Plant for 2050.** Click a spot on the map and it ranks 20 species by how well the climate suits
@@ -41,3 +43,15 @@ then `notebooks/train_identify.py` (needs `pip install torch timm`). Tests: `pyt
 Sightings are biased towards roads and reserves; the 2050 view is one model and one scenario, a
 projection and not a forecast; and it ignores soil, fire, grazing and who planted what. Phone
 photos can score lower than iNaturalist photos.
+
+## Deploying to Vercel
+The trained identification model and the climate rasters are not in git, so the deployed folder is
+assembled on a machine that has them:
+
+    python scripts/export_climate_npz.py          # rasterio-free copies of the climate rasters
+    python scripts/stage_vercel.py <outdir> https://<your-project>.vercel.app
+    cd <outdir> && vercel deploy --prod
+
+`deploy/vercel/` holds the function entry point, `vercel.json` and the requirements. rasterio is left
+out of the deployed function to stay under the 500 MB bundle limit; `miti.climate` reads the `.npz`
+copies instead when it is not installed.

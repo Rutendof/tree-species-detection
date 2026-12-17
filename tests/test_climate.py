@@ -42,3 +42,17 @@ def test_sample_nan_on_nodata(raster):
 def test_grid_cells_equal_for_points_in_same_cell():
     ids = climate.grid_cells(np.array([[31.001, -17.001], [31.05, -17.05], [35.0, -20.0]]))
     assert ids[0] == ids[1] and ids[0] != ids[2]
+
+
+def test_an_npz_copy_gives_the_same_samples_without_rasterio(raster, monkeypatch):
+    """A host that cannot install rasterio (it is about 60 MB) reads the .npz copy made by scripts/export_climate_npz.py."""
+    from scripts.export_climate_npz import convert
+    pts = np.array([[31.5, -17.5], [30.5, -16.5], [32.5, -18.5], [50.0, -17.5]])
+    want = climate.sample(pts, raster_path=raster)
+    npz = convert(raster)
+    assert npz.suffix == ".npz"
+    climate._load.cache_clear()
+    monkeypatch.setattr(climate, "rasterio", None)
+    got = climate.sample(pts, raster_path=raster)   # the .tif path is given; its .npz twin is used
+    np.testing.assert_allclose(got, want, equal_nan=True)
+    climate._load.cache_clear()

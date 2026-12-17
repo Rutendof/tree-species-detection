@@ -6,7 +6,11 @@ from pathlib import Path
 from typing import Literal
 
 import numpy as np
-import rasterio
+
+try:
+    import rasterio
+except ImportError:  # the Vercel build leaves it out (about 60 MB); see scripts/export_climate_npz.py
+    rasterio = None
 
 from .config import BBOX, DATA_DIR
 
@@ -24,10 +28,17 @@ def default_path(period: Period) -> Path:
 
 @lru_cache(maxsize=4)
 def _load(path: str):
-    with rasterio.open(path) as src:
-        arr = src.read().astype("float64")
-        nodata, transform = src.nodata, src.transform
-    if nodata is not None:
+    if rasterio is None:
+        from affine import Affine
+
+        with np.load(Path(path).with_suffix(".npz")) as z:
+            arr, coeffs, nodata = z["arr"].astype("float64"), z["transform"], float(z["nodata"])
+        transform = Affine(*[float(c) for c in coeffs])
+    else:
+        with rasterio.open(path) as src:
+            arr = src.read().astype("float64")
+            nodata, transform = src.nodata, src.transform
+    if nodata is not None and not np.isnan(nodata):
         arr[arr == nodata] = np.nan
     arr[arr < -1e30] = np.nan
     return arr, transform
