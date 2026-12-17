@@ -70,14 +70,24 @@ describe("Identify examples", () => {
 });
 
 describe("Identify size check", () => {
-  it("refuses_a_photo_over_10mb_without_uploading_it", async () => {
+  it("refuses_an_absurdly_large_photo_without_uploading_it", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     render(<Identify />);
     const big = new File(["x"], "big.jpg", { type: "image/jpeg" });
-    Object.defineProperty(big, "size", { value: 11 * 1024 * 1024 });
+    Object.defineProperty(big, "size", { value: 41 * 1024 * 1024 });
     fireEvent.change(document.querySelector("input[type=file]"), { target: { files: [big] } });
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/larger than 10 MB/));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/too large to read/));
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("Identify capture", () => {
+  it("offers_a_camera_input_and_a_gallery_input", () => {
+    render(<Identify />);
+    const inputs = [...document.querySelectorAll("input[type=file]")];
+    expect(inputs).toHaveLength(2);
+    expect(inputs.filter((i) => i.getAttribute("capture") === "environment")).toHaveLength(1);
+    expect(inputs.every((i) => i.accept === "image/*")).toBe(true);
   });
 });

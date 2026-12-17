@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { identifyPhoto } from "./api.js";
 import TreePhoto from "./TreePhoto.jsx";
 import { makeThumb } from "./thumb.js";
+import { prepareForUpload } from "./prepare.js";
 import examples from "./data/examples.json";
 import { Camera } from "./Icons.jsx";
 import { allTrees, treeInfo } from "./trees.js";
 
-const MAX_BYTES = 10 * 1024 * 1024; // the API refuses anything bigger
+const MAX_BYTES = 40 * 1024 * 1024; // sanity cap on what we will try to read; it is shrunk before upload
 
 const dayTree = () => {
   const trees = allTrees();
@@ -27,7 +28,7 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
 
   async function run(file, ex = null) {
     if (!file) return;
-    if (file.size > MAX_BYTES) { setState({ status: "error", message: "That photo is larger than 10 MB. Choose a smaller one, or take a new picture." }); return; }
+    if (file.size > MAX_BYTES) { setState({ status: "error", message: "That photo is too large to read. Choose a smaller one, or take a new picture." }); return; }
     setExample(ex);
     const id = ++latest.current;
     setPreview(URL.createObjectURL?.(file) ?? null);
@@ -36,7 +37,7 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
     makeThumb(file).then((t) => id === latest.current && setThumb(t));
     setState({ status: "loading" });
     try {
-      const result = await identifyPhoto(file);
+      const result = await identifyPhoto(await prepareForUpload(file));
       if (id === latest.current) setState({ status: "done", result });
     } catch (err) {
       if (id === latest.current) setState({ status: "error", message: err.message });
@@ -67,13 +68,22 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
         </div>
       )}
       {!preview && (
-        <label className={`upload${drag ? " upload--drag" : ""}`}
-               onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={onDrop}>
-          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onFile} />
+        <div className={`upload${drag ? " upload--drag" : ""}`}
+             onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={onDrop}>
           <Camera size={26} />
-          <span className="upload__title">Choose a photo</span>
-          <span className="muted">Drop one here, or tap to choose. On a phone you can take one now.</span>
-        </label>
+          <span className="upload__title">Identify a tree</span>
+          <span className="muted">Drop a photo here, or choose how to add one.</span>
+          <span className="upload__actions">
+            <label className="btn btn--primary">
+              <input type="file" accept="image/*" capture="environment" onChange={onFile} />
+              Take a photo
+            </label>
+            <label className="btn">
+              <input type="file" accept="image/*" onChange={onFile} />
+              Upload a photo
+            </label>
+          </span>
+        </div>
       )}
       {!preview && (
         <div className="examples">
@@ -85,7 +95,7 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
       )}
       {preview && (
         <label className="retake">
-          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onFile} />
+          <input type="file" accept="image/*" onChange={onFile} />
           Try another photo
         </label>
       )}

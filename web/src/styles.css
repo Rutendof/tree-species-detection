@@ -90,6 +90,9 @@ button { font: inherit; color: inherit; }
 .upload { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 22px 14px; border: 1px dashed var(--rule-strong); border-radius: 6px; background: var(--wash); cursor: pointer; text-align: center; min-height: 44px; }
 .upload:hover, .upload--drag { background: var(--tile); }
 .upload input, .retake input { display: none; }
+.upload { cursor: default; }
+.upload__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+.upload__actions .btn { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; }
 .upload__title { font-weight: 600; }
 .examples { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-top: 8px; }
 .retake { display: inline-block; text-decoration: underline; cursor: pointer; padding: 8px 0; }
