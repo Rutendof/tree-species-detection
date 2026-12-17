@@ -25,3 +25,4 @@ ignore = ["E501"]  # line length is a style preference here
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]  # lets tests import the scripts/ folder
