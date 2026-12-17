@@ -63,9 +63,34 @@ Backbone `vit_small_patch14_dinov2.lvd142m` (frozen features + linear head). Tra
 | Kigelia africana | 87% |
 | Jacaranda mimosifolia | 88% |
 
+## Trees outside the 20 species
+
+The model only knows 20 species, so a photo of any other tree is matched to the closest one. To measure how often
+"not sure" catches that, `scripts/fetch_outsiders.py` downloads 900 openly licensed iNaturalist photos of 36 other
+trees (sequoia, oak, pine, eucalyptus, maple, mango, coconut and others, 25 each) and `scripts/eval_outsiders.py`
+runs them through the model. The species are split in two: half tuned the threshold, half only checked it.
+
+The answer has three levels. "Most likely" needs a confidence of at least 0.851 (`strong_threshold`, chosen so
+about 5% of the tuning-half outsiders reach it). Between 0.679 and 0.851 it is a "possible match" with a warning.
+Below 0.679 it is "not sure".
+
+| Threshold | Known-species test photos answered | Precision when answered | Outsiders answered (tuning half) | Outsiders answered (held-out half) |
+|---|---:|---:|---:|---:|
+| 0.679 (before) | 51.3% | 91.1% | 18.2% | 26.4% |
+| 0.851 (now, "most likely") | 34.0% | 97.0% | 4.7% | 10.2% |
+
+Another 17.3% of known-species photos land in "possible match", and 79.4% of those are right. Of all 900 outsider
+photos, 7.4% reach "most likely", 14.9% "possible match" and 77.7% "not sure".
+
+Some trees still get through: 44% of giant sequoia photos and 36% of royal poinciana photos reach "most likely",
+because they look like species the model knows. Max-probability, margin and entropy were about equally good at
+separating known from unknown trees (AUROC 0.69 to 0.70), so a stricter threshold is a trade, not a fix. The full
+fix is an "other tree" class trained on photos like these.
+
 ## Limitations
 
 - Occurrence data is presence-only and biased towards roads and reserves; background points come from other species' records to partly offset this.
 - The 2050 view uses one climate model (ACCESS-CM2) and one scenario (SSP2-4.5). It is a projection, not a forecast, and ignores soil, fire, grazing and planting history.
+- Trees outside the 20 species can still be answered confidently (see above).
 - Phone photos differ from iNaturalist photos; accuracy on your own photos may be lower.
 - Guidance only: never use this app to decide whether a plant is safe to eat or use.
