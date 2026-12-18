@@ -13,6 +13,7 @@ from scipy.optimize import minimize_scalar
 SIZE = 224
 MEAN = np.array([0.485, 0.456, 0.406], dtype="float32")
 STD = np.array([0.229, 0.224, 0.225], dtype="float32")
+OTHER_LABEL = "Other tree"  # last class: a tree that is not one of the species the app knows
 BLANK_STD = 6.0  # pixel std below this: a blank or flat image, not a photo of a tree
 
 
@@ -67,7 +68,7 @@ class Prediction:
     top: list[tuple[str, float]]
     abstain: bool
     reason: str | None
-    level: str = "high"  # "high" | "possible" | "unsure"
+    level: str = "high"  # "high" | "possible" | "unsure" | "other"
 
 
 class Identifier:
@@ -94,10 +95,13 @@ class Identifier:
 
     def predict(self, image: Image.Image) -> Prediction:
         probs = softmax(np.asarray(self._logits(image), dtype=float) / self.temperature)
-        order = np.argsort(probs)[::-1][:3]
+        order = [i for i in np.argsort(probs)[::-1] if self.labels[i] != OTHER_LABEL][:3]
         top = [(self.labels[i], float(probs[i])) for i in order]
         if np.asarray(image.convert("L"), dtype=float).std() < BLANK_STD:
             return Prediction(top, True, "the image looks blank or flat, not a photo of a tree", "unsure")
+        if self.labels[int(np.argmax(probs))] == OTHER_LABEL:
+            return Prediction(top, True, "This looks like a tree outside the species this app knows. "
+                                         "Its closest known species are listed below.", "other")
         if top[0][1] < self.threshold:
             return Prediction(top, True, "The photo does not clearly match one species.", "unsure")
         if top[0][1] < self.strong_threshold:

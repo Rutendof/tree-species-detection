@@ -21,6 +21,19 @@ OUTSIDERS = [
     "Grevillea robusta", "Delonix regia", "Spathodea campanulata", "Azadirachta indica", "Psidium guajava",
     "Persea americana", "Phoenix dactylifera", "Tamarindus indica", "Moringa oleifera", "Syzygium cumini",
     "Terminalia catappa",
+    # Southern African trees that are not among the 20: the realistic look-alikes
+    "Ziziphus mucronata", "Peltophorum africanum", "Albizia versicolor", "Lonchocarpus capassa",
+    "Combretum molle", "Combretum zeyheri", "Strychnos spinosa", "Schotia brachypetala",
+    "Erythrina lysistemon", "Euclea divinorum", "Dombeya rotundifolia", "Ximenia americana",
+    "Piliostigma thonningii", "Syzygium guineense", "Hyphaene petersiana", "Vachellia xanthophloea",
+    "Vachellia sieberiana", "Senegalia galpinii", "Spirostachys africana", "Philenoptera violacea",
+    "Faurea saligna", "Uapaca kirkiana", "Parinari curatellifolia", "Brachystegia boehmii",
+    "Cussonia arborea", "Kirkia acuminata", "Commiphora mollis", "Sterculia africana", "Ficus ingens",
+    "Ficus natalensis", "Ficus thonningii", "Trichilia emetica",
+    # planted and widespread elsewhere
+    "Eucalyptus camaldulensis", "Pinus patula", "Melia azedarach", "Cupressus lusitanica",
+    "Casuarina equisetifolia", "Bauhinia variegata", "Leucaena leucocephala", "Senna siamea",
+    "Quercus ilex", "Castanea sativa", "Aesculus hippocastanum", "Magnolia grandiflora",
 ]
 
 

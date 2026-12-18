@@ -1,6 +1,10 @@
-"""Frozen DINOv2 features + linear head, calibrated, with an abstain threshold; exports ONNX.
+"""Frozen DINOv2 features + linear head, calibrated, with abstain thresholds; exports ONNX.
 Runs on a laptop CPU (a few minutes). For higher accuracy, fine-tune the backbone on a free
-Kaggle GPU and re-export with the same calibration code. Usage: python notebooks/train_identify.py"""
+Kaggle GPU and re-export with the same calibration code. Usage: python notebooks/train_identify.py
+
+If data/outsiders_manifest.parquet exists (scripts/fetch_outsiders.py), the head also learns an
+"Other tree" class from those photos. Outsider species are split into train / validation / test by
+species, so the test numbers measure trees the model has never seen."""
 import json
 
 import numpy as np
@@ -15,6 +19,10 @@ from miti.config import DATA_DIR, MODELS_DIR
 
 BACKBONE = "vit_small_patch14_dinov2.lvd142m"
 torch.set_num_threads(max(1, torch.get_num_threads()))
+
+
+OTHER_WEIGHT = 0.25  # "Other tree" has many photos; weight it down so it does not swallow real species
+OUTSIDER_SPLIT = (0.7, 0.15)  # fractions of outsider species used for train / validation, rest test
 
 
 def load(split):
@@ -48,6 +56,22 @@ class Head(torch.nn.Module):
         return self.linear(torch.nn.functional.normalize(self.backbone(x), dim=1))
 
 
+def outsider_features(backbone):
+    """Features of the photos of other trees (and mirrored copies), or None when they were not fetched."""
+    manifest = DATA_DIR / "outsiders_manifest.parquet"
+    if not manifest.exists():
+        return None
+    cache = DATA_DIR / "outsider_features.npz"
+    m = pd.read_parquet(manifest)
+    if cache.exists():
+        z = np.load(cache, allow_pickle=True)
+        if len(z["X"]) == len(m):
+            return z["X"], z["Xf"], z["species"]
+    X, Xf = features(backbone, m.path.tolist()), features(backbone, m.path.tolist(), flip=True)
+    np.savez(cache, X=X, Xf=Xf, species=m.species.to_numpy(), photo_id=m.photo_id.to_numpy())
+    return X, Xf, m.species.to_numpy()
+
+
 def main():
     tr, va, te = load("train"), load("val"), load("test")
     labels = sorted(tr.species.unique())
@@ -63,16 +87,36 @@ def main():
         Xtr_flip = features(backbone, tr.path.tolist(), flip=True)
         np.savez(cache, tr=Xtr, va=Xva, te=Xte, tr_flip=Xtr_flip)
     # training on mirrored copies doubles the data; validation and test stay untouched
-    Xfit, yfit = np.vstack([Xtr, Xtr_flip]), np.r_[ytr, ytr]
-    best = max(((LogisticRegression(C=c, max_iter=3000).fit(Xfit, yfit), c) for c in (1, 5, 20, 50)),
+    K = len(labels)
+    outs = outsider_features(backbone)
+    Xfit, yfit, wfit = np.vstack([Xtr, Xtr_flip]), np.r_[ytr, ytr], np.ones(2 * len(ytr))
+    if outs is not None:
+        OX, OXf, osp = outs
+        rng = np.random.default_rng(0)
+        species = sorted(set(osp))
+        rng.shuffle(species)
+        a, b = int(OUTSIDER_SPLIT[0] * len(species)), int((OUTSIDER_SPLIT[0] + OUTSIDER_SPLIT[1]) * len(species))
+        part = {s: 0 if i < a else 1 if i < b else 2 for i, s in enumerate(species)}
+        which = np.array([part[s] for s in osp])
+        Xfit = np.vstack([Xfit, OX[which == 0], OXf[which == 0]])
+        yfit = np.r_[yfit, np.full(2 * (which == 0).sum(), K)]
+        wfit = np.r_[wfit, np.full(2 * (which == 0).sum(), OTHER_WEIGHT)]
+        labels = [*labels, identify.OTHER_LABEL]  # last, so the species indices do not move
+    best = max(((LogisticRegression(C=c, max_iter=3000).fit(Xfit, yfit, sample_weight=wfit), c) for c in (1, 5, 20, 50)),
                key=lambda mc: mc[0].score(Xva, yva))
     clf, C = best
     lva, lte = clf.decision_function(Xva), clf.decision_function(Xte)
-    T = identify.fit_temperature(lva, yva)
-    thr = identify.choose_abstain_threshold(identify.softmax(lva / T), yva, 0.9)
+    if outs is not None:
+        lva_o = clf.decision_function(OX[which == 1])
+        T = identify.fit_temperature(np.vstack([lva, lva_o]), np.r_[yva, np.full(len(lva_o), K)])
+    else:
+        T = identify.fit_temperature(lva, yva)
+    pva = identify.softmax(lva / T)
+    thr = identify.choose_abstain_threshold(pva, yva, 0.9)
+    strong = max(thr, identify.choose_abstain_threshold(pva, yva, 0.95))
     p = identify.softmax(lte / T)
     conf, pred = p.max(1), p.argmax(1)
-    keep = conf >= thr
+    keep = (conf >= thr) & (pred < K)
     top3 = np.mean([yte[i] in np.argsort(p[i])[::-1][:3] for i in range(len(yte))])
     per_species = {s: float((pred[yte == i] == i).mean()) for s, i in idx.items() if (yte == i).any()}
     metrics = {"backbone": BACKBONE, "C": C, "temperature": T, "threshold": thr,
@@ -82,14 +126,33 @@ def main():
                "ece_after": identify.ece(p, yte),
                "abstain_rate": float(1 - keep.mean()),
                "precision_when_answering": float((pred[keep] == yte[keep]).mean()) if keep.any() else None,
-               "per_species_top1": per_species}
+               "strong_threshold": strong, "per_species_top1": per_species}
+    if outs is not None:
+        po = identify.softmax(clf.decision_function(OX[which == 2]) / T)
+        def level(q):
+            return np.where(q.argmax(1) == K, "other", np.where(q.max(1) >= strong, "high",
+                            np.where(q.max(1) >= thr, "possible", "unsure")))
+
+        def share(q):
+            return {k: float((level(q) == k).mean()) for k in ("high", "possible", "unsure", "other")}
+
+        hi = level(p) == "high"
+        metrics["other_class"] = {
+            "weight": OTHER_WEIGHT, "outsider_species": {"train": int(len(set(osp[which == 0]))),
+                                                          "validation": int(len(set(osp[which == 1]))),
+                                                          "test": int(len(set(osp[which == 2])))},
+            "outsider_photos_test": int((which == 2).sum()),
+            "test_species": sorted(set(osp[which == 2])),
+            "unseen_outsiders_levels": share(po), "known_test_levels": share(p),
+            "known_test_precision_when_high": float((pred[hi] == yte[hi]).mean()) if hi.any() else None}
     out = MODELS_DIR / "identify"
     out.mkdir(parents=True, exist_ok=True)
     model = Head(backbone, clf.coef_, clf.intercept_).eval()
     torch.onnx.export(model, torch.zeros(1, 3, identify.SIZE, identify.SIZE), str(out / "model.onnx"),
                       input_names=["input"], output_names=["logits"], opset_version=17,
                       dynamic_axes=None, dynamo=False)
-    (out / "calibration.json").write_text(json.dumps({"labels": labels, "temperature": T, "threshold": thr}))
+    (out / "calibration.json").write_text(json.dumps({"labels": labels, "temperature": T, "threshold": thr,
+                                                      "strong_threshold": strong}))
     (MODELS_DIR / "identify_metrics.json").write_text(json.dumps(metrics, indent=2))
     print(json.dumps({k: v for k, v in metrics.items() if k != "per_species_top1"}, indent=2))
 

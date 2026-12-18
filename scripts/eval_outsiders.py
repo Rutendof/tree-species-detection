@@ -1,45 +1,35 @@
-"""How well does 'not sure' reject trees outside the 20 species, and what does it cost on the 20?
-Usage: python scripts/eval_outsiders.py   (needs data/outsiders from fetch_outsiders.py)"""
-import numpy as np
+"""How does the model treat trees outside the 20 species, and what does it cost on the 20?
+Usage: python scripts/eval_outsiders.py   (needs data/outsiders from fetch_outsiders.py and a model trained by
+notebooks/train_identify.py, which records which outsider species it never saw in training)
+
+Only outsider species held out of training are counted, so the numbers are for trees the model has not seen."""
+import collections
+import json
+
 import pandas as pd
 from PIL import Image
 
 from miti import identify
-from miti.config import DATA_DIR
+from miti.config import DATA_DIR, MODELS_DIR
 
-MODEL_DIR = DATA_DIR.parent / "models" / "identify"
+LEVELS = ("high", "possible", "unsure", "other")
 
 
-def probs_for(ident, paths):
-    out = []
-    for p in paths:
-        im = Image.open(p).convert("RGB")
-        out.append(identify.softmax(np.asarray(ident._logits(im), dtype=float) / ident.temperature))
-    return np.array(out)
+def levels(ident, paths):
+    c = collections.Counter(ident.predict(Image.open(p)).level for p in paths)
+    n = sum(c.values())
+    return {k: c[k] / n for k in LEVELS}, n
 
 
 def main():
-    ident = identify.Identifier.load(MODEL_DIR)
+    ident = identify.Identifier.load(MODELS_DIR / "identify")
+    held_out = set(json.loads((MODELS_DIR / "identify_metrics.json").read_text())["other_class"]["test_species"])
     out = pd.read_parquet(DATA_DIR / "outsiders_manifest.parquet")
-    test = pd.read_parquet(DATA_DIR / "photos_test.parquet")
-    val = pd.read_parquet(DATA_DIR / "photos_val.parquet")
-    labels = ident.labels
-    pout = probs_for(ident, out.path)
-    ptest = probs_for(ident, test.path)
-    pval = probs_for(ident, val.path)
-    ytest = np.array([labels.index(s) for s in test.species])
-    yval = np.array([labels.index(s) for s in val.species])
-    species = sorted(out.species.unique())
-    tune_sp = set(species[::2])
-    is_tune = out.species.isin(tune_sp).to_numpy()
-    np.savez(DATA_DIR / "outsider_probs.npz", pout=pout, ptest=ptest, pval=pval, ytest=ytest, yval=yval, is_tune=is_tune)
-    print("current threshold", round(ident.threshold, 3))
-    for name, thr in [("current", ident.threshold)] + [(f"{t:.2f}", t) for t in (0.8, 0.85, 0.9, 0.95, 0.97, 0.99)]:
-        acc = ptest.max(1) >= thr
-        rej_t = (pout[is_tune].max(1) < thr).mean()
-        rej_h = (pout[~is_tune].max(1) < thr).mean()
-        prec = (ptest.argmax(1)[acc] == ytest[acc]).mean() if acc.any() else float("nan")
-        print(f"thr {name:8s} answers-on-known {acc.mean():.2f} precision {prec:.3f} | outsiders rejected: tune {rej_t:.2f} holdout {rej_h:.2f}")
+    out = out[out.species.isin(held_out)]
+    known = pd.read_parquet(DATA_DIR / "photos_test.parquet")
+    for name, df in (("unseen other-tree photos", out), ("known-species test photos", known)):
+        share, n = levels(ident, df.path)
+        print(f"{name} (n={n}): " + ", ".join(f"{k} {share[k]:.1%}" for k in LEVELS))
 
 
 if __name__ == "__main__":

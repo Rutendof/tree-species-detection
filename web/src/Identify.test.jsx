@@ -106,3 +106,17 @@ describe("Identify possible match", () => {
     expect(screen.queryByText(/Save to my journal/)).toBeNull();
   });
 });
+
+describe("Identify other tree", () => {
+  it("says_the_tree_is_not_one_it_knows_and_does_not_claim_a_species", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ abstain: true, level: "other", reason: "outside", top: [{ name: "Ficus sycomorus", confidence: 0.08 }] }),
+    }));
+    render(<Identify onSave={() => {}} />);
+    fireEvent.change(document.querySelector("input[type=file]"), { target: { files: [new File(["x"], "a.png", { type: "image/png" })] } });
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/does not know/));
+    expect(screen.queryByText(/Most likely|Possible match/)).toBeNull();
+    expect(screen.queryByText(/Save to my journal/)).toBeNull();
+  });
+});
