@@ -119,13 +119,18 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
                       onClick={() => setRefIdx((refIdx + 1) % Math.max(info.photos.length, 1))}>
                 <TreePhoto name={best.name} photo={info.photos[refIdx]} fit="contain" className="compare__img" />
               </button>
-              <figcaption>{result.abstain ? "Closest match" : "Reference"} · tap to flip</figcaption>
+              <figcaption>{result.level === "other" ? "Closest look-alike" : result.abstain ? "Closest match" : "Reference"} · tap to flip</figcaption>
             </figure>
           </div>
           {example && (
             <p className="credit">Example (a held-out test photo): {example.creator} · <a href={example.licenseUrl} target="_blank" rel="noreferrer">{example.license}</a> · <a href={example.source} target="_blank" rel="noreferrer">iNaturalist</a></p>
           )}
-          {result.abstain ? (
+          {result.level === "other" ? (
+            <p className="unsure" role="status">
+              This looks like a tree this app does not know. It only recognises 20 Southern African species. The closest ones
+              are listed below, but treat them as look-alikes, not as an answer, and ask an expert.
+            </p>
+          ) : result.abstain ? (
             <p className="unsure" role="status">
               Not sure. {result.reason} Closest guesses are listed below. Compare them with your photo, and please ask an expert.
             </p>
@@ -143,7 +148,7 @@ export default function Identify({ onOpen = () => {}, onSave = null }) {
               <span className="conf">{Math.round(best.confidence * 100)}% sure</span></p>
           )}
           <button type="button" className="btn btn--primary btn--wide" onClick={() => onOpen(best.name)}>
-            {result.abstain ? "See the closest match" : result.level === "possible" ? `See where ${info.common} would grow` : `See where ${info.common} grows`}
+            {result.level === "other" ? `See where ${info.common} grows (closest look-alike)` : result.abstain ? "See the closest match" : result.level === "possible" ? `See where ${info.common} would grow` : `See where ${info.common} grows`}
           </button>
           {onSave && !result.abstain && result.level !== "possible" && (
             <button type="button" className="btn btn--wide" disabled={savedId}

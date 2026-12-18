@@ -85,3 +85,31 @@ def test_choose_strong_threshold_limits_outsiders_accepted():
     t = identify.choose_strong_threshold(outsiders, max_accepted=0.2)
     assert (outsiders >= t).mean() <= 0.2
     assert (outsiders >= t - 1e-9).sum() >= 1
+
+
+OTHER = identify.OTHER_LABEL
+LABELS_WITH_OTHER = [*LABELS, OTHER]
+
+
+def make_other(logits, thr=0.5, strong=0.9):
+    return identify.Identifier(lambda im: np.asarray(logits, dtype=float), LABELS_WITH_OTHER, 1.0, thr, strong)
+
+
+def test_other_tree_label_is_last_so_species_indices_do_not_shift():
+    assert OTHER == "Other tree"
+
+
+def test_other_tree_answer_is_not_a_species_and_shows_the_closest_species():
+    p = make_other([1.0, 3.0, 2.0, 0.0, 5.0]).predict(img(1))
+    assert p.level == "other" and p.abstain and p.reason
+    assert [n for n, _ in p.top] == ["Colophospermum mopane", "Jacaranda mimosifolia", "Adansonia digitata"]
+    assert OTHER not in [n for n, _ in p.top]
+
+
+def test_species_answer_still_works_when_the_model_has_an_other_class():
+    p = make_other([9.0, 0.0, 0.0, 0.0, 0.0]).predict(img(1))
+    assert p.level == "high" and not p.abstain and p.top[0][0] == "Adansonia digitata"
+
+
+def test_other_tree_wins_even_when_blank_image_check_would_pass():
+    assert make_other([0.0, 0.0, 0.0, 0.0, 9.0]).predict(img(1)).level == "other"

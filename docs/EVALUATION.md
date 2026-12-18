@@ -35,62 +35,55 @@ Median AUC 0.75; range 0.62 to 0.95. Species under 0.70 are shown to users with 
 
 Backbone `vit_small_patch14_dinov2.lvd142m` (frozen features + linear head). Train 2422, validation 724, test 786 photos.
 
-- Top-1 accuracy: 70.0%
-- Top-3 accuracy: 86.9%
-- Calibration error: 0.050 before, 0.033 after temperature scaling (T=0.94)
-- Abstains on 48.7% of test photos; when it does answer it is right 91.1% of the time (target 90%)
+- Top-1 accuracy: 66.2%
+- Top-3 accuracy: 84.1%
+- Calibration error: 0.040 before, 0.047 after temperature scaling (T=0.95)
+- Abstains on 58.4% of test photos; when it does answer it is right 94.2% of the time (target 90%)
 
 | Species | Top-1 |
 |---|---:|
-| Combretum erythrophyllum | 38% |
-| Julbernardia globiflora | 38% |
+| Julbernardia globiflora | 23% |
+| Brachystegia spiciformis | 33% |
+| Combretum erythrophyllum | 36% |
 | Faidherbia albida | 43% |
 | Vachellia gerrardii | 43% |
-| Brachystegia spiciformis | 54% |
+| Burkea africana | 52% |
+| Sclerocarya birrea | 56% |
 | Vachellia karroo | 58% |
 | Senegalia nigrescens | 59% |
-| Burkea africana | 60% |
-| Sclerocarya birrea | 61% |
-| Combretum imberbe | 68% |
-| Diospyros mespiliformis | 72% |
-| Vachellia tortilis | 73% |
-| Ficus sycomorus | 77% |
+| Combretum imberbe | 65% |
+| Diospyros mespiliformis | 65% |
+| Vachellia tortilis | 70% |
+| Ficus sycomorus | 71% |
+| Combretum apiculatum | 80% |
 | Adansonia digitata | 81% |
+| Kigelia africana | 82% |
 | Terminalia sericea | 83% |
-| Combretum apiculatum | 83% |
+| Pterocarpus angolensis | 84% |
 | Colophospermum mopane | 85% |
-| Pterocarpus angolensis | 86% |
-| Kigelia africana | 87% |
-| Jacaranda mimosifolia | 88% |
+| Jacaranda mimosifolia | 85% |
 
 ## Trees outside the 20 species
 
-The model only knows 20 species, so a photo of any other tree is matched to the closest one. To measure how often
-"not sure" catches that, `scripts/fetch_outsiders.py` downloads 900 openly licensed iNaturalist photos of 36 other
-trees (sequoia, oak, pine, eucalyptus, maple, mango, coconut and others, 25 each) and `scripts/eval_outsiders.py`
-runs them through the model. The species are split in two: half tuned the threshold, half only checked it.
+The model only knows 20 species. To handle other trees it also learns an "Other tree" class from openly licensed iNaturalist photos of 79 other species (Southern African look-alikes, planted trees, and common trees from elsewhere), fetched by `scripts/fetch_outsiders.py`. The species are split 55 / 12 / 12 for training, tuning and testing, so the test below uses 300 photos of trees the model has never seen. `scripts/eval_outsiders.py` reproduces it.
 
-The answer has three levels. "Most likely" needs a confidence of at least 0.851 (`strong_threshold`, chosen so
-about 5% of the tuning-half outsiders reach it). Between 0.679 and 0.851 it is a "possible match" with a warning.
-Below 0.679 it is "not sure".
+An answer has four levels: "most likely" (confidence at least 0.85, where about 95% of known-species validation answers are right), "possible match" (at least 0.73, about 90%), "not sure", and "other tree".
 
-| Threshold | Known-species test photos answered | Precision when answered | Outsiders answered (tuning half) | Outsiders answered (held-out half) |
+| Test photos | Most likely | Possible match | Not sure | Other tree |
 |---|---:|---:|---:|---:|
-| 0.679 (before) | 51.3% | 91.1% | 18.2% | 26.4% |
-| 0.851 (now, "most likely") | 34.0% | 97.0% | 4.7% | 10.2% |
+| Trees the model has not seen | 1.3% | 1.3% | 31.0% | 66.3% |
+| The 20 known species | 29.6% | 12.0% | 51.0% | 7.4% |
 
-Another 17.3% of known-species photos land in "possible match", and 79.4% of those are right. Of all 900 outsider
-photos, 7.4% reach "most likely", 14.9% "possible match" and 77.7% "not sure".
+When it says "most likely" for a known species it is right 99.1% of the time. The costs: it answers confidently on fewer known-species photos, and 7.4% of known-species photos are called "other tree".
 
-Some trees still get through: 44% of giant sequoia photos and 36% of royal poinciana photos reach "most likely",
-because they look like species the model knows. Max-probability, margin and entropy were about equally good at
-separating known from unknown trees (AUROC 0.69 to 0.70), so a stricter threshold is a trade, not a fix. The full
-fix is an "other tree" class trained on photos like these.
+Before the Other tree class, the same kind of test with only a stricter confidence threshold (36 species, half held out) still let 10.2% of unseen trees through as "most likely", and some look-alikes got through far more often (44% of giant sequoia photos).
+
+Caveat: the unseen-tree result comes from a small test of a dozen species. Trees that look very like one of the 20 can still be matched to it.
 
 ## Limitations
 
 - Occurrence data is presence-only and biased towards roads and reserves; background points come from other species' records to partly offset this.
 - The 2050 view uses one climate model (ACCESS-CM2) and one scenario (SSP2-4.5). It is a projection, not a forecast, and ignores soil, fire, grazing and planting history.
-- Trees outside the 20 species can still be answered confidently (see above).
+- A tree that looks very like one of the 20 species can still get a species answer.
 - Phone photos differ from iNaturalist photos; accuracy on your own photos may be lower.
 - Guidance only: never use this app to decide whether a plant is safe to eat or use.
