@@ -2,36 +2,120 @@
 
 *Which tree is it, and which trees will still thrive here in 2050?*
 
-**Live demo: https://tree-species-detection.vercel.app**
+[Live demo](https://tree-species-detection.vercel.app) · [Case study](https://rutendo-simango-portfolio.vercel.app/case-study/18) · [Evaluation](docs/EVALUATION.md)
 
-This app does two things for Southern African trees:
+## The problem
 
-1. **Plant for 2050.** Click a spot on the map and it ranks 20 species by how well the climate suits
-   them, today and under projected 2050 climate. Each species gets a verdict: a safe bet,
-   declining, emerging, or a poor fit. Species whose maps are weaker are labelled low confidence.
-2. **Identify a tree.** Upload a leaf or bark photo. It returns the most likely species with a
-   calibrated confidence, and says "not sure" instead of guessing when it is not confident.
+Planting a tree in Southern Africa is a decision that lasts decades, and the climate it was
+chosen for will not be the climate it grows in. Someone planting a farm boundary, a school
+orchard or a restoration plot has two practical questions and no easy way to answer either:
+
+1. **Which species suits this exact spot, today and in 2050?** Range maps are coarse, and most
+   tools ignore projected climate.
+2. **What is this tree I am looking at?** Field guides assume you already know the family.
+
+This app answers both for 20 Southern African trees, and it is built to say "not sure" instead of
+guessing, because a confident wrong answer is worse than none.
 
 > Guidance only, not expert advice. Never decide whether a plant is safe to eat or use from this app.
 
-## How it works
-- **Data (all free, openly licensed):** GBIF tree sightings, iNaturalist photos (Creative Commons,
-  attributed), WorldClim 2.1 bioclimatic layers, current and CMIP6 2041-2060 (ACCESS-CM2, SSP2-4.5).
-- **Suitability:** one gradient-boosted model per species, presence vs target-group background on
-  7 climate variables, one record per ~9 km cell, evaluated with spatial-block cross-validation.
-- **Identification:** frozen DINOv2 features and a linear head, temperature-scaled. The head has 21
-  classes: the 20 species plus an "Other tree" class learned from photos of 79 other species, so a
-  tree the app does not know can be called out as one. An answer has four levels: "most likely",
-  "possible match" (with a warning), "not sure" and "other tree". The thresholds are chosen on
-  validation data (about 90% and 95% precision on known species). Photos are split so no observer
-  and no location appears in both training and test, and the other-tree species are split by
-  species, so the test uses trees the model never saw. `scripts/fetch_outsiders.py`,
-  `notebooks/train_identify.py` and `scripts/eval_outsiders.py` reproduce this.
-- **API:** FastAPI (`/identify`, `/outlook`, `/suitability`, `/species`, `/health`) with upload
-  validation: 10 MB limit, JPEG/PNG/WebP only, decompression-bomb guard, nothing written to disk.
-- **App:** React + MapLibre.
+## What it does
 
-Measured results and limitations: [docs/EVALUATION.md](docs/EVALUATION.md).
+| Identify from a photo | Plant for 2050 |
+|---|---|
+| ![Identify tab: a Baobab photo returns the species, a confidence and the top three](docs/images/identify.webp) | ![Climate suitability map for Baobab with today and 2050 views](docs/images/outlook.webp) |
+| Upload or take a photo. It returns the species, a calibrated confidence and the top three. | Click the map. It ranks the 20 species by climate suitability, today and under projected 2050 climate. |
+
+When the photo is a tree the app does not know, it says so instead of forcing one of the 20:
+
+<img src="docs/images/other-tree.png" alt="Phone screen: the app says this looks like a tree it does not know" width="280">
+
+An answer has four levels: **most likely**, **possible match** (with a warning), **not sure**, and
+**other tree**. Each species in the outlook gets a verdict: a safe bet, declining, emerging or a
+poor fit, and species with weaker maps are labelled low confidence.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Data["Open data (build time)"]
+        G[GBIF sightings]
+        I[iNaturalist photos<br/>CC licensed]
+        W[WorldClim 2.1<br/>now and 2041-2060]
+    end
+    subgraph Train["Training (offline)"]
+        S[20 gradient-boosted<br/>suitability models]
+        D[DINOv2 features +<br/>linear head, 21 classes]
+    end
+    subgraph API["FastAPI"]
+        ID["/identify"]
+        OL["/outlook /suitability /range"]
+    end
+    UI[React + MapLibre app]
+    G --> S
+    W --> S
+    I --> D
+    S --> OL
+    D --> ID
+    UI -- photo, resized to 1600 px --> ID
+    UI -- click on map --> OL
+    ID -- level + top 3 --> UI
+    OL -- ranked species, verdicts --> UI
+```
+
+The identifier is a frozen DINOv2 backbone with a temperature-scaled linear head, exported to ONNX.
+The head has 21 classes: the 20 species plus "Other tree", learned from photos of 79 other species.
+Suitability is one gradient-boosted model per species, trained on presence against target-group
+background over 7 climate variables, one record per ~9 km cell, and scored with spatial-block
+cross-validation.
+
+## Sample data
+
+Real responses from the live API.
+
+`POST /identify` with the Baobab example photo:
+
+```json
+{"abstain": false, "level": "high",
+ "top": [{"name": "Adansonia digitata", "confidence": 0.9995}, "..."]}
+```
+
+`/outlook` for Harare (lon 31.05, lat -17.8), first three species:
+
+| Species | Suitability now | In 2050 | Verdict | Reliability |
+|---|---:|---:|---|---|
+| Brachystegia spiciformis | 0.935 | 0.668 | declining | good |
+| Julbernardia globiflora | 0.910 | 0.782 | safe | good |
+| Pterocarpus angolensis | 0.750 | 0.596 | declining | moderate |
+
+## Results
+
+Measured on photos from observers and places never seen in training. Full tables in
+[docs/EVALUATION.md](docs/EVALUATION.md), reproducible with `python scripts/make_eval_report.py`.
+
+| | |
+|---|---|
+| Climate suitability, median AUC (5-fold spatial-block CV) | 0.75 (range 0.62 to 0.95) |
+| Photo identification, top-1 / top-3 on 786 test photos | 66.2% / 84.1% |
+| When it answers "most likely" on a known species | right 99.1% of the time |
+| Trees it has never seen (300 photos, 12 species) called "other tree" | 66.3% |
+| Trees it has never seen answered "most likely" | 1.3% |
+
+The costs, stated plainly: it answers confidently on only 29.6% of known-species photos, 7.4% of
+known-species photos are called "other tree", and calibration error rose slightly (0.040 to 0.047).
+Trees that look very like one of the 20 can still be matched to it.
+
+## Engineering notes
+
+- **Honest uncertainty.** The confidence cut-offs are chosen on validation data for about 90% and
+  95% precision, not picked by eye. Upload validation: 10 MB limit, JPEG/PNG/WebP only,
+  decompression-bomb guard, nothing written to disk.
+- **No leakage.** Photos are split so no observer and no location appears in both training and
+  test; the other-tree species are split by species.
+- **Serverless fit.** Vercel rejects request bodies over 4.5 MB, so the app redraws photos to at
+  most 1600 px JPEG in the browser before upload. rasterio is left out of the deployed function to
+  stay under the 500 MB bundle limit; the climate rasters ship as `.npz` copies.
+- **Tests and CI.** Backend and web test suites run in GitHub Actions on every pull request.
 
 ## Run it
 ```bash
